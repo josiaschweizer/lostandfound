@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Feedback'
 import { Checkbox, ErrorSummary, Field, Input, RequiredLegend, Select, Textarea } from '@/components/ui/Form'
 import { Card } from '@/components/ui/Layout'
+import { StickyActions } from '@/components/ui/StickyActions'
 import { useStaffItems } from './queries'
 
 const e = t.admin.itemForm.errors
@@ -213,7 +214,7 @@ export const ItemForm = ({ item, onSubmit, onCancel }: { item?: StaffItem; onSub
             {(p) => <Input {...p} placeholder={t.admin.itemForm.titlePlaceholder} {...form.register('title')} />}
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <div data-field="category">
             <Field label={t.admin.itemForm.category} required error={errors.category?.message} aiState={aiState('category')}>
               {(p) => <Select {...p} placeholder={t.loss.chooseCategory} options={CATEGORIES.map((value) => ({ value, label: t.labels.categories[value] }))} {...form.register('category')} />}
@@ -244,7 +245,7 @@ export const ItemForm = ({ item, onSubmit, onCancel }: { item?: StaffItem; onSub
             )}
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <div data-field="foundLocation">
             <Field label={t.admin.itemForm.foundLocation} required error={errors.foundLocation?.message} aiState={aiState('foundLocation')}>
               {(p) => <Input {...p} list="recent-found" placeholder={t.admin.itemForm.foundLocationPlaceholder} {...form.register('foundLocation')} />}
@@ -298,10 +299,7 @@ export const ItemForm = ({ item, onSubmit, onCancel }: { item?: StaffItem; onSub
       {submitError && <Alert tone="error">{submitError}</Alert>}
 
       {/* Speichern immer sichtbar: auf Mobile über der unteren Leiste fixiert (T4) */}
-      <div
-        data-sticky-bar
-        className="fixed inset-x-0 bottom-(--bottom-nav) z-30 flex gap-2 border-t border-stone-200 bg-white/95 px-4 py-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none"
-      >
+      <StickyActions>
         {onCancel && (
           <Button variant="secondary" size="lg" onClick={onCancel}>
             {t.common.cancel}
@@ -310,7 +308,7 @@ export const ItemForm = ({ item, onSubmit, onCancel }: { item?: StaffItem; onSub
         <Button type="submit" size="lg" className="flex-1 lg:flex-none" loading={isSubmitting}>
           {isSubmitting ? t.admin.itemForm.saving : t.admin.itemForm.save}
         </Button>
-      </div>
+      </StickyActions>
     </form>
   )
 }

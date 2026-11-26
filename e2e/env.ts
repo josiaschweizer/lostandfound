@@ -1,13 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs'
 
 /**
- * Ziel-Backend der E2E-Tests: E2E_SUPABASE_URL / E2E_SUPABASE_ANON_KEY, sonst die Werte aus .env.local.
+ * Ziel-Backend der E2E-Tests: E2E_SUPABASE_URL / E2E_SUPABASE_ANON_KEY, sonst die Vite-Werte
+ * aus .env.local oder .env.
  * Achtung: Die Tests setzen die Demo-Daten dieses Projekts zurück (reset_demo).
  */
 const fromDotenv = (): Record<string, string> => {
-  if (!existsSync('.env.local')) return {}
+  const path = existsSync('.env.local') ? '.env.local' : existsSync('.env') ? '.env' : null
+  if (!path) return {}
   return Object.fromEntries(
-    readFileSync('.env.local', 'utf8')
+    readFileSync(path, 'utf8')
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line && !line.startsWith('#') && line.includes('='))

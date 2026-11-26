@@ -13,7 +13,7 @@ import { PUBLIC_NAV } from './navItems'
 export const PublicLayout = () => (
   <div className="flex min-h-dvh flex-col">
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
         <Logo />
         <nav aria-label={t.nav.main} className="hidden items-center gap-1 lg:flex">
           {PUBLIC_NAV.map(({ to, label }) => (
@@ -46,12 +46,12 @@ export const PublicLayout = () => (
       </div>
     </header>
 
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-10 lg:pt-10">
+    <main className="mx-auto w-full max-w-6xl flex-1 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-10 pl-[max(1rem,env(safe-area-inset-left))] lg:pt-10">
       <Outlet />
     </main>
 
     <footer className="border-t border-stone-200 bg-white pb-(--bottom-nav)">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-stone-600">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] text-sm text-stone-600">
         <p>{t.footer.project}</p>
         <nav aria-label={t.nav.forOffices} className="flex flex-wrap gap-x-4">
           <Link to="/fundstellen" className="inline-flex min-h-11 items-center hover:text-stone-900 hover:underline">
@@ -73,7 +73,7 @@ export const PublicLayout = () => (
     <nav
       data-bottom-nav
       aria-label={t.nav.main}
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-stone-200 bg-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {PUBLIC_NAV.map(({ to, label, icon: Icon }) => (
         <NavLink

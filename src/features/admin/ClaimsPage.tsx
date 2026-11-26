@@ -24,7 +24,7 @@ export const ClaimsPage = () => {
   return (
     <>
       <PageHeader title={t.admin.claims.title} />
-      <div className="scrollbar-none mb-4 flex gap-1 overflow-x-auto rounded-2xl bg-stone-100 p-1" role="tablist" aria-label={t.admin.claims.title}>
+      <div className="mb-4 grid max-w-full grid-cols-2 gap-1 rounded-2xl bg-stone-100 p-1 md:flex" role="tablist" aria-label={t.admin.claims.title}>
         {TABS.map((key) => (
           <button
             key={key}
@@ -32,7 +32,7 @@ export const ClaimsPage = () => {
             role="tab"
             aria-selected={tab === key}
             onClick={() => setParams(key === 'open' ? {} : { status: key }, { replace: true })}
-            className={cn('min-h-11 flex-1 shrink-0 rounded-xl px-3 font-medium whitespace-nowrap transition', tab === key ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-700 hover:text-stone-900')}
+            className={cn('min-h-11 min-w-0 flex-1 rounded-xl px-2 font-medium transition md:px-3 md:whitespace-nowrap', tab === key ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-700 hover:text-stone-900')}
           >
             {t.admin.claims.tabs[key]} <span className="ml-1 text-stone-500">{(claims.data ?? []).filter((c) => c.status === key).length}</span>
           </button>
@@ -51,7 +51,7 @@ export const ClaimsPage = () => {
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{item?.title ?? '…'}</span>
-                    <span className="font-mono text-sm text-stone-600">{item?.itemNumber}</span>
+                    <span className="font-mono text-sm break-all text-stone-600">{item?.itemNumber}</span>
                   </span>
                   <span className="block text-sm text-stone-700">
                     {claim.claimantName} · {t.admin.claims.requestedAt} {formatDateTime(claim.createdAt)}

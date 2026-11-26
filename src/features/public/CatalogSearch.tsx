@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Search, SearchX, X } from 'lucide-react'
+import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import { t } from '@/i18n/de-CH'
 import { addDays, formatShortDate, todayIso } from '@/domain/dates'
 import { normalize, searchCatalog, SIMILAR_THRESHOLD, type CatalogFilters } from '@/domain/search'
@@ -13,6 +13,7 @@ import { CATEGORIES } from '@/domain/types'
 import { Swatch } from '@/components/items/ColorDot'
 import { ITEM_GRID, ItemCard, ItemCardSkeleton } from '@/components/items/ItemCard'
 import { ButtonLink } from '@/components/ui/Button'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { EmptyState, ErrorState } from '@/components/ui/Feedback'
 import { Input, Select } from '@/components/ui/Form'
 import { cn } from '@/components/ui/cn'
@@ -37,6 +38,102 @@ const chipClass = (active: boolean) =>
     active ? 'bg-stone-900 text-white ring-stone-900' : 'bg-white text-stone-800 ring-stone-300 hover:ring-stone-500',
   )
 
+const FilterControls = ({
+  ids,
+  officeId,
+  filters,
+  update,
+  offices,
+}: {
+  ids: string
+  officeId?: string
+  filters: CatalogFilters
+  update: (patch: Partial<CatalogFilters>) => void
+  offices: { id: string; name: string }[]
+}) => {
+  const period = periodOf(filters)
+  return (
+    <fieldset className="min-w-0 space-y-3">
+      <legend className="sr-only">{t.search.filters}</legend>
+      <div className={cn('grid min-w-0 gap-3', officeId ? 'lg:grid-cols-2' : 'lg:grid-cols-3')}>
+        <div className="min-w-0">
+          <label htmlFor={`${ids}-kat`} className="mb-1 block text-sm font-medium text-stone-700">
+            {t.search.category}
+          </label>
+          <Select
+            id={`${ids}-kat`}
+            value={filters.category}
+            placeholder={t.search.allCategories}
+            options={CATEGORIES.map((value) => ({ value, label: t.labels.categories[value] }))}
+            onChange={(event) => update({ category: event.target.value as CatalogFilters['category'] })}
+          />
+        </div>
+        {!officeId && (
+          <div className="min-w-0">
+            <label htmlFor={`${ids}-stelle`} className="mb-1 block text-sm font-medium text-stone-700">
+              {t.search.office}
+            </label>
+            <Select
+              id={`${ids}-stelle`}
+              value={filters.officeId}
+              placeholder={t.search.allOffices}
+              options={offices.map((office) => ({ value: office.id, label: office.name }))}
+              onChange={(event) => update({ officeId: event.target.value })}
+            />
+          </div>
+        )}
+        <div className="min-w-0">
+          <span className="mb-1 block text-sm font-medium text-stone-700" id={`${ids}-period`}>
+            {t.search.period}
+          </span>
+          <div className="grid w-full min-w-0 grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1" role="group" aria-labelledby={`${ids}-period`}>
+            {PERIODS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={period === value}
+                onClick={() => update(value === 'all' ? { from: '', to: '' } : { from: addDays(todayIso(), -Number(value)), to: '' })}
+                className={cn(
+                  'min-h-11 min-w-0 rounded-lg px-1 text-xs leading-tight font-medium transition sm:px-2 sm:text-sm',
+                  period === value ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-700 hover:text-stone-900',
+                )}
+              >
+                {t.search.periods[value]}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="min-w-0">
+        <span className="mb-1 block text-sm font-medium text-stone-700" id={`${ids}-farbe`}>
+          {t.search.colors}
+        </span>
+        <div className="relative min-w-0">
+          <div className="scrollbar-none flex max-w-full gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible" role="group" aria-labelledby={`${ids}-farbe`}>
+            {COLORS.map((color) => {
+              const active = filters.colors.includes(color)
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  aria-pressed={active}
+                  className={chipClass(active)}
+                  onClick={() => update({ colors: active ? filters.colors.filter((c) => c !== color) : [...filters.colors, color] })}
+                >
+                  <Swatch color={color} />
+                  {t.labels.colors[color]}
+                </button>
+              )
+            })}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-white lg:hidden" aria-hidden />
+        </div>
+      </div>
+    </fieldset>
+  )
+}
+
 /**
  * Suche mit direkt sichtbarer Filterleiste (KONZEPT 5.2): Live-Suche (300 ms), X zum Leeren,
  * aktive Filter als entfernbare Chips, Synonym-Block bei weniger als 3 Treffern.
@@ -50,6 +147,7 @@ export const CatalogSearch = ({ officeId, officeSlug }: { officeId?: string; off
   const officeMap = useOfficeMap()
   const synonyms = useSynonyms()
   const ids = useId()
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   // Live-Suche: Eingabe sofort anzeigen, Suche und URL nach 300 ms aktualisieren
   const [input, setInput] = useState(filters.query)
@@ -83,6 +181,7 @@ export const CatalogSearch = ({ officeId, officeSlug }: { officeId?: string; off
   const aiSearching = needsAi && expansion.isFetching
 
   const period = periodOf(filters)
+  const activeFilterCount = Number(Boolean(filters.category)) + filters.colors.length + Number(Boolean(filters.from || filters.to)) + Number(Boolean(!officeId && filters.officeId))
   const activeChips: { key: string; label: React.ReactNode; text: string; remove: () => void }[] = [
     ...(filters.category
       ? [{ key: 'kat', label: t.labels.categories[filters.category], text: t.labels.categories[filters.category], remove: () => update({ category: '' }) }]
@@ -148,87 +247,32 @@ export const CatalogSearch = ({ officeId, officeSlug }: { officeId?: string; off
             </button>
           )}
         </div>
-
-        <fieldset className="min-w-0 space-y-3">
-          <legend className="sr-only">{t.search.filters}</legend>
-          <div className={cn('grid gap-3', officeId ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
-            <div>
-              <label htmlFor={`${ids}-kat`} className="mb-1 block text-sm font-medium text-stone-700">
-                {t.search.category}
-              </label>
-              <Select
-                id={`${ids}-kat`}
-                value={filters.category}
-                placeholder={t.search.allCategories}
-                options={CATEGORIES.map((value) => ({ value, label: t.labels.categories[value] }))}
-                onChange={(event) => update({ category: event.target.value as CatalogFilters['category'] })}
-              />
-            </div>
-            {!officeId && (
-              <div>
-                <label htmlFor={`${ids}-stelle`} className="mb-1 block text-sm font-medium text-stone-700">
-                  {t.search.office}
-                </label>
-                <Select
-                  id={`${ids}-stelle`}
-                  value={filters.officeId}
-                  placeholder={t.search.allOffices}
-                  options={(offices.data ?? []).map((office) => ({ value: office.id, label: office.name }))}
-                  onChange={(event) => update({ officeId: event.target.value })}
-                />
-              </div>
-            )}
-            <div>
-              <span className="mb-1 block text-sm font-medium text-stone-700" id={`${ids}-period`}>
-                {t.search.period}
-              </span>
-              <div className="flex gap-1 rounded-xl bg-stone-100 p-1" role="group" aria-labelledby={`${ids}-period`}>
-                {PERIODS.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={period === value}
-                    onClick={() => update(value === 'all' ? { from: '', to: '' } : { from: addDays(todayIso(), -Number(value)), to: '' })}
-                    className={cn(
-                      'min-h-10 flex-1 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition',
-                      period === value ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-700 hover:text-stone-900',
-                    )}
-                  >
-                    {t.search.periods[value]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <span className="mb-1 block text-sm font-medium text-stone-700" id={`${ids}-farbe`}>
-              {t.search.colors}
-            </span>
-            {/* Mobile: horizontal scrollbar mit sichtbarem Verlauf am Rand, Chips umbrechen nie */}
-            <div className="relative -mx-3 sm:mx-0">
-              <div className="scrollbar-none flex gap-2 overflow-x-auto px-3 pb-1 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-labelledby={`${ids}-farbe`}>
-                {COLORS.map((color) => {
-                  const active = filters.colors.includes(color)
-                  return (
-                    <button
-                      key={color}
-                      type="button"
-                      aria-pressed={active}
-                      className={chipClass(active)}
-                      onClick={() => update({ colors: active ? filters.colors.filter((c) => c !== color) : [...filters.colors, color] })}
-                    >
-                      <Swatch color={color} />
-                      {t.labels.colors[color]}
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-white sm:hidden" aria-hidden />
-            </div>
-          </div>
-        </fieldset>
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(true)}
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-stone-100 px-4 font-medium text-stone-800 hover:bg-stone-200 lg:hidden"
+        >
+          <SlidersHorizontal className="size-5" aria-hidden />
+          {t.search.filterButton(activeFilterCount)}
+        </button>
+        <div className="hidden lg:block">
+          <FilterControls ids={`${ids}-desktop`} officeId={officeId} filters={filters} update={update} offices={offices.data ?? []} />
+        </div>
       </form>
+
+      <BottomSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} title={t.search.filters}>
+        <div className="overflow-y-auto overscroll-contain px-4 py-4">
+          <FilterControls ids={`${ids}-sheet`} officeId={officeId} filters={filters} update={update} offices={offices.data ?? []} />
+        </div>
+        <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-stone-200 bg-white px-4 py-3">
+          <button type="button" onClick={reset} className="min-h-11 rounded-xl px-3 font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50">
+            {t.search.reset}
+          </button>
+          <button type="button" onClick={() => setFiltersOpen(false)} className="min-h-11 rounded-xl bg-brand-700 px-3 font-medium text-white hover:bg-brand-800">
+            {t.search.showResults(results.length)}
+          </button>
+        </div>
+      </BottomSheet>
 
       {activeChips.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" aria-label={t.search.activeFilters} role="group">

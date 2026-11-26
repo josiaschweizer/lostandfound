@@ -20,7 +20,7 @@ const TINTS: Record<ItemCategory, string> = {
 /** Foto oder – ohne Foto – eine Illustration der Kategorie. */
 export const ItemImage = ({ photoPath, category, title, className }: { photoPath: string | null; category: ItemCategory; title: string; className?: string }) => {
   const url = photoUrl(photoPath)
-  if (url) return <img src={url} alt={t.item.photoAlt(title)} className={cn('object-cover', className)} loading="lazy" />
+  if (url) return <img src={url} alt={t.item.photoAlt(title)} className={cn('object-cover', className)} loading="lazy" sizes="(max-width: 479px) 96px, (max-width: 1023px) 50vw, 33vw" />
   const Icon = CATEGORY_ICONS[category]
   return (
     <div className={cn('flex items-center justify-center bg-linear-to-br', TINTS[category], className)} aria-hidden>

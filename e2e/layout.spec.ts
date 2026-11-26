@@ -1,4 +1,4 @@
-import { expect, hasHorizontalScroll, test } from './fixtures'
+import { expect, hasHorizontalScroll, isMobile, test } from './fixtures'
 
 const ENTRIES = ['Suchen', 'Verlust melden', 'Gefunden?']
 
@@ -7,7 +7,7 @@ test.describe('Grundlayout', () => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Etwas verloren?')
 
-    const mobile = testInfo.project.name === 'mobile-360'
+    const mobile = isMobile(testInfo.project.name)
     const bottomNav = page.locator('[data-bottom-nav]')
     if (mobile) {
       await expect(bottomNav).toBeVisible()
@@ -46,7 +46,7 @@ test.describe('Grundlayout', () => {
 
   test('Navigation führt zu den Seiten', async ({ page }, testInfo) => {
     await page.goto('/')
-    const nav = testInfo.project.name === 'mobile-360' ? page.locator('[data-bottom-nav]') : page.locator('header')
+    const nav = isMobile(testInfo.project.name) ? page.locator('[data-bottom-nav]') : page.locator('header')
     await nav.getByRole('link', { name: 'Verlust melden' }).click()
     await expect(page).toHaveURL(/\/verlust-melden$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Verlust melden')

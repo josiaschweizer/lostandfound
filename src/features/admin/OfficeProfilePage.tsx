@@ -12,6 +12,7 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Feedback'
 import { Field, Input, RequiredLegend, Textarea } from '@/components/ui/Form'
 import { PageHeader, Section } from '@/components/ui/Layout'
+import { StickyActions } from '@/components/ui/StickyActions'
 
 const e = t.admin.office.errors
 const schema = z.object({
@@ -74,12 +75,12 @@ export const OfficeProfilePage = () => {
             <Field label={t.admin.office.rules} error={errors.pickupRules?.message}>
               {(p) => <Textarea {...p} rows={3} {...form.register('pickupRules')} />}
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
               <Field label={t.admin.office.email} required error={errors.contactEmail?.message}>
-                {(p) => <Input {...p} type="email" {...form.register('contactEmail')} />}
+                {(p) => <Input {...p} type="email" inputMode="email" autoComplete="email" {...form.register('contactEmail')} />}
               </Field>
               <Field label={t.admin.office.phone} error={errors.contactPhone?.message}>
-                {(p) => <Input {...p} type="tel" {...form.register('contactPhone')} />}
+                {(p) => <Input {...p} type="tel" inputMode="tel" autoComplete="tel" {...form.register('contactPhone')} />}
               </Field>
             </div>
             <Field label={t.admin.office.retention} required error={errors.retentionDays?.message}>
@@ -87,9 +88,11 @@ export const OfficeProfilePage = () => {
             </Field>
             {save.isSuccess && <Alert tone="success">{t.admin.office.saved}</Alert>}
             {save.isError && <Alert tone="error">{toUserMessage(save.error)}</Alert>}
-            <Button type="submit" loading={save.isPending}>
-              {t.common.save}
-            </Button>
+            <StickyActions>
+              <Button type="submit" size="lg" className="w-full lg:w-auto" loading={save.isPending}>
+                {t.common.save}
+              </Button>
+            </StickyActions>
           </form>
         </Section>
       )}

@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert, Spinner } from '@/components/ui/Feedback'
 import { Field, Input } from '@/components/ui/Form'
 import { Section } from '@/components/ui/Layout'
+import { StickyActions } from '@/components/ui/StickyActions'
 
 const schema = z.object({
   email: z.string().trim().email(t.admin.office.errors.email),
@@ -40,16 +41,18 @@ export const LoginPage = () => {
       <Section title={t.admin.login.title} description={t.admin.login.lead}>
         <form noValidate className="space-y-4" onSubmit={form.handleSubmit((values) => login.mutate(values))}>
           <Field label={t.admin.login.email} required error={errors.email?.message}>
-            {(p) => <Input {...p} type="email" autoComplete="username" autoFocus {...form.register('email')} />}
+            {(p) => <Input {...p} type="email" inputMode="email" enterKeyHint="next" autoComplete="username" autoFocus {...form.register('email')} />}
           </Field>
           <Field label={t.admin.login.password} required error={errors.password?.message}>
-            {(p) => <Input {...p} type="password" autoComplete="current-password" {...form.register('password')} />}
+            {(p) => <Input {...p} type="password" enterKeyHint="go" autoComplete="current-password" {...form.register('password')} />}
           </Field>
           {login.isError && <Alert tone="error">{toUserMessage(login.error)}</Alert>}
           {session && !membership && <Alert tone="warning">{t.admin.login.noMembership}</Alert>}
-          <Button type="submit" size="lg" className="w-full" loading={login.isPending}>
-            {t.admin.login.submit}
-          </Button>
+          <StickyActions>
+            <Button type="submit" size="lg" className="w-full lg:w-auto" loading={login.isPending}>
+              {t.admin.login.submit}
+            </Button>
+          </StickyActions>
         </form>
       </Section>
       <Section title={t.admin.login.demoTitle} description={t.admin.login.demoLead}>

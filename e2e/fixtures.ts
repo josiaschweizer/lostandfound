@@ -54,4 +54,4 @@ export const loginAs = async (page: Page, email = BSM_ADMIN) => {
 export const hasHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
 
-export const isMobile = (projectName: string) => projectName === 'mobile-360'
+export const isMobile = (projectName: string) => projectName !== 'desktop-1280'

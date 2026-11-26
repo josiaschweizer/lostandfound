@@ -36,11 +36,11 @@ export const ItemCard = ({
     to={`/fund/${item.itemNumber}`}
     target={target}
     rel={target ? 'noopener' : undefined}
-    className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-xs ring-1 ring-stone-200/80 transition hover:shadow-md hover:ring-stone-300"
+    className="group flex h-full min-w-0 flex-row overflow-hidden rounded-3xl bg-white shadow-xs ring-1 ring-stone-200/80 transition hover:shadow-md hover:ring-stone-300 min-[480px]:flex-col"
   >
-    <div className="relative">
-      <ItemImage photoPath={item.photoPath} category={item.category} title={item.title} className="aspect-[4/3] w-full" />
-      <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2.5 py-0.5 text-sm font-medium text-stone-800 shadow-xs">
+    <div className="relative w-24 shrink-0 min-[480px]:w-full">
+      <ItemImage photoPath={item.photoPath} category={item.category} title={item.title} className="aspect-square h-full w-full min-[480px]:aspect-[4/3] min-[480px]:h-auto" />
+      <span className="absolute top-2 left-2 hidden rounded-full bg-white/90 px-2.5 py-0.5 text-sm font-medium text-stone-800 shadow-xs min-[480px]:inline">
         {t.labels.categories[item.category]}
       </span>
     </div>
@@ -68,8 +68,8 @@ export const ItemCard = ({
 )
 
 export const ItemCardSkeleton = () => (
-  <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/80" aria-hidden>
-    <div className="aspect-[4/3] animate-pulse bg-stone-100" />
+  <div className="flex min-h-32 overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/80 min-[480px]:block" aria-hidden>
+    <div className="w-24 shrink-0 animate-pulse bg-stone-100 min-[480px]:aspect-[4/3] min-[480px]:w-full" />
     <div className="space-y-2 p-4">
       <div className="h-4 w-3/4 animate-pulse rounded bg-stone-200" />
       <div className="h-3 w-1/2 animate-pulse rounded bg-stone-100" />
@@ -78,4 +78,4 @@ export const ItemCardSkeleton = () => (
   </div>
 )
 
-export const ITEM_GRID = 'grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+export const ITEM_GRID = 'grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3'

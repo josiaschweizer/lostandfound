@@ -1,11 +1,13 @@
+import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { ClipboardList, ExternalLink, Hand, LayoutDashboard, LogOut, Mail, Package, Store, type LucideIcon } from 'lucide-react'
+import { ClipboardList, Ellipsis, ExternalLink, Hand, LayoutDashboard, LogOut, Mail, Package, Store, type LucideIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { t } from '@/i18n/de-CH'
 import { useStaff } from '@/app/auth'
 import { queryKeys } from '@/lib/queryKeys'
 import { signOut } from '@/services/auth'
 import { cn } from '@/components/ui/cn'
+import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Logo } from './Logo'
 
 interface NavItem {
@@ -35,6 +37,7 @@ export const AdminLayout = () => {
   const { membership, organisation } = useStaff()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [moreOpen, setMoreOpen] = useState(false)
   const logout = async () => {
     await navigate('/')
     await signOut()
@@ -44,7 +47,7 @@ export const AdminLayout = () => {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-stone-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
           <div className="flex min-w-0 items-center gap-3">
             <Logo />
             <span className="truncate rounded-lg bg-stone-100 px-2.5 py-1 text-sm font-medium text-stone-800 max-sm:hidden">{organisation.name}</span>
@@ -61,7 +64,7 @@ export const AdminLayout = () => {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
         <nav aria-label={t.admin.navLabel} className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-56 shrink-0 flex-col gap-1 py-6 lg:flex">
           {[...MAIN, ...MORE].map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={linkClass}>
@@ -79,7 +82,7 @@ export const AdminLayout = () => {
         </main>
       </div>
 
-      <nav data-bottom-nav aria-label={t.admin.navLabel} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav data-bottom-nav aria-label={t.admin.navLabel} className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-stone-200 bg-white px-[env(safe-area-inset-left)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] lg:hidden">
         {MAIN.map(({ to, label, short, icon: Icon, end }) => (
           <NavLink
             key={to}
@@ -91,7 +94,31 @@ export const AdminLayout = () => {
             {short ?? label}
           </NavLink>
         ))}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          className="flex h-16 min-w-0 flex-col items-center justify-center gap-1 text-sm font-medium text-stone-600"
+          aria-label={t.admin.menu.more}
+        >
+          <Ellipsis className="size-6" aria-hidden />
+          <span>{t.admin.menu.more}</span>
+        </button>
       </nav>
+
+      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t.admin.overview.more}>
+        <nav aria-label={t.admin.overview.more} className="space-y-1 overflow-y-auto p-4">
+          {MORE.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} onClick={() => setMoreOpen(false)} className={linkClass}>
+              <Icon className="size-5" aria-hidden />
+              {label}
+            </NavLink>
+          ))}
+          <Link to={`/o/${organisation.slug}`} onClick={() => setMoreOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium text-stone-700 hover:bg-stone-100">
+            <ExternalLink className="size-5" aria-hidden />
+            {t.admin.toPublic}
+          </Link>
+        </nav>
+      </BottomSheet>
     </div>
   )
 }

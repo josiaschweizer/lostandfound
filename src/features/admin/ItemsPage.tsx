@@ -156,7 +156,7 @@ export const ItemsPage = () => {
                       )}
                     </span>
                     <span className="block text-sm text-stone-700">
-                      <span className="font-mono">{item.itemNumber}</span> · {t.labels.categories[item.category]} · {formatShortDate(item.foundOn)}
+                      <span className="font-mono break-all">{item.itemNumber}</span> · {t.labels.categories[item.category]} · {formatShortDate(item.foundOn)}
                     </span>
                     <span className="block truncate text-sm text-accent-700">{item.storageLocation}</span>
                   </span>

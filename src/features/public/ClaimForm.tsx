@@ -11,6 +11,7 @@ import { toUserMessage } from '@/services/errors'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Feedback'
 import { Checkbox, Field, Input, RequiredLegend, Textarea } from '@/components/ui/Form'
+import { StickyActions } from '@/components/ui/StickyActions'
 
 const e = t.claim.errors
 const schema = z
@@ -74,14 +75,14 @@ export const ClaimForm = ({ itemId, itemTitle }: { itemId: string; itemTitle: st
         {(p) => <Textarea {...p} rows={3} {...form.register('recognitionText')} />}
       </Field>
       <Field label={t.claim.email} required hint={t.claim.emailHint} error={errors.email?.message}>
-        {(p) => <Input {...p} type="email" autoComplete="email" {...form.register('email')} />}
+        {(p) => <Input {...p} type="email" inputMode="email" enterKeyHint="next" autoComplete="email" {...form.register('email')} />}
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <Field label={t.claim.name} required error={errors.name?.message}>
           {(p) => <Input {...p} autoComplete="name" {...form.register('name')} />}
         </Field>
         <Field label={`${t.claim.phone} (${t.common.optional})`} error={errors.phone?.message}>
-          {(p) => <Input {...p} type="tel" autoComplete="tel" {...form.register('phone')} />}
+          {(p) => <Input {...p} type="tel" inputMode="tel" autoComplete="tel" {...form.register('phone')} />}
         </Field>
       </div>
       <Field label={`${t.claim.message} (${t.common.optional})`} hint={t.claim.messageHint} error={errors.message?.message}>
@@ -94,9 +95,11 @@ export const ClaimForm = ({ itemId, itemTitle }: { itemId: string; itemTitle: st
         </Field>
       )}
       {mutation.isError && <Alert tone="error">{toUserMessage(mutation.error)}</Alert>}
-      <Button type="submit" size="lg" className="w-full" loading={mutation.isPending}>
-        {t.claim.submit}
-      </Button>
+      <StickyActions>
+        <Button type="submit" size="lg" className="w-full lg:w-auto" loading={mutation.isPending}>
+          {t.claim.submit}
+        </Button>
+      </StickyActions>
     </form>
   )
 }

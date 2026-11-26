@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Feedback'
 import { ErrorSummary, Field, Input, RequiredLegend, Select, Textarea } from '@/components/ui/Form'
 import { Disclosure } from '@/components/ui/Disclosure'
+import { StickyActions } from '@/components/ui/StickyActions'
 import { Card, PageHeader } from '@/components/ui/Layout'
 import { cn } from '@/components/ui/cn'
 import { useOffices } from './queries'
@@ -340,7 +341,7 @@ export const LossReportPage = () => {
             <RequiredLegend />
             <div data-field="email">
               <Field label={t.loss.email} required hint={t.loss.emailHint} error={errors.email?.message}>
-                {(p) => <Input {...p} type="email" autoComplete="email" {...form.register('email')} />}
+              {(p) => <Input {...p} type="email" inputMode="email" enterKeyHint="next" autoComplete="email" {...form.register('email')} />}
               </Field>
             </div>
             <Field label={`${t.loss.name} (${t.common.optional})`} error={errors.name?.message}>
@@ -363,7 +364,7 @@ export const LossReportPage = () => {
 
         {mutation.isError && <Alert tone="error">{toUserMessage(mutation.error)}</Alert>}
 
-        <div className="flex gap-3">
+        <StickyActions>
           {step > 0 && (
             <Button variant="secondary" size="lg" onClick={() => goTo(step - 1)}>
               {t.loss.back}
@@ -372,7 +373,7 @@ export const LossReportPage = () => {
           <Button type="submit" size="lg" className="flex-1" loading={mutation.isPending}>
             {isLast ? t.loss.submit : t.loss.next}
           </Button>
-        </div>
+        </StickyActions>
       </form>
     </div>
   )
