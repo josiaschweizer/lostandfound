@@ -41,7 +41,7 @@ export const downscaleImage = async (file: Blob, maxEdge = MAX_EDGE, quality = 0
 export const uploadPhoto = async (organisationId: string, file: File): Promise<string> => {
   const blob = await downscaleImage(file)
   const path = `${organisationId}/${crypto.randomUUID()}.jpg`
-  unwrap(await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' }))
+  await unwrap(supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg' }))
   return path
 }
 

@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
+import type { AppDatabase } from './db'
 import { env } from './env'
 
 /**
- * Supabase-Client (nur URL und anon key aus .env.local).
- * Die Datenbanktypen folgen in Etappe 2 (src/lib/database.types.ts), dann wird der Client typisiert.
+ * Typisierter Supabase-Client (nur URL und anon key aus .env.local).
+ * Die Datenbanktypen in database.types.ts werden aus den Migrationen generiert (`pnpm db:types:local`).
  * Ohne Konfiguration zeigt App.tsx eine Einrichtungsanleitung statt Fehlermeldungen.
  */
-export const supabase = createClient(env.supabaseUrl ?? 'http://localhost:54321', env.supabaseAnonKey ?? 'missing-anon-key', {
+export const supabase = createClient<AppDatabase>(env.supabaseUrl ?? 'http://localhost:54321', env.supabaseAnonKey ?? 'missing-anon-key', {
   auth: { persistSession: true, autoRefreshToken: true },
 })

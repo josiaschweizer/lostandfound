@@ -1,139 +1,147 @@
 import type {
-  Claim, Email, ItemCategory, ItemColor, ItemHistoryEntry, ItemStatus, LossReport, MatchItem, Organisation, PublicItem, StaffItem,
+  Claim, Email, ItemHistoryEntry, LossReport, MatchItem, Organisation, PublicItem, StaffItem,
 } from '@/domain/types'
+import type { Tables, Views } from '@/lib/db'
+import type { MatchItemJson } from './rpcSchemas'
 
-/** Zeilen aus PostgREST (snake_case) → Fachobjekte (camelCase). */
-type Row = Record<string, unknown>
+/**
+ * Datenbankzeilen (snake_case, Typen aus database.types.ts) → Fachobjekte (camelCase).
+ * Spalten einer View sind laut Typgenerierung immer nullable; dafür gibt es hier Standardwerte
+ * ('' für Texte, [] für Listen, false für Ja/Nein).
+ */
 
-const str = (row: Row, key: string) => row[key] as string
-const strOrNull = (row: Row, key: string) => (row[key] ?? null) as string | null
+type PublicItemRow = Views<'public_items'>
+type InternalRow = Pick<Tables<'found_item_internal'>, 'identifying_feature' | 'internal_note' | 'storage_location'>
+/** found_items mit eingebetteter Tabelle found_item_internal (select '*, found_item_internal(*)') */
+export type StaffItemRow = Tables<'found_items'> & { found_item_internal?: InternalRow | InternalRow[] | null }
 
-export const toOrganisation = (row: Row): Organisation => ({
-  id: str(row, 'id'),
-  slug: str(row, 'slug'),
-  name: str(row, 'name'),
-  type: row.type as Organisation['type'],
-  shortCode: str(row, 'short_code'),
-  address: str(row, 'address'),
-  dropOffLocation: str(row, 'drop_off_location'),
-  openingHours: str(row, 'opening_hours'),
-  pickupRules: strOrNull(row, 'pickup_rules'),
-  contactEmail: str(row, 'contact_email'),
-  contactPhone: strOrNull(row, 'contact_phone'),
-  retentionDays: row.retention_days as number,
+export const toOrganisation = (row: Tables<'organisations'>): Organisation => ({
+  id: row.id,
+  slug: row.slug,
+  name: row.name,
+  type: row.type,
+  shortCode: row.short_code,
+  address: row.address,
+  dropOffLocation: row.drop_off_location,
+  openingHours: row.opening_hours,
+  pickupRules: row.pickup_rules,
+  contactEmail: row.contact_email,
+  contactPhone: row.contact_phone,
+  retentionDays: row.retention_days,
 })
 
-export const toPublicItem = (row: Row): PublicItem => ({
-  id: str(row, 'id'),
-  organisationId: str(row, 'organisation_id'),
-  itemNumber: str(row, 'item_number'),
-  title: str(row, 'title'),
-  category: row.category as ItemCategory,
-  colors: (row.colors ?? []) as ItemColor[],
-  brand: strOrNull(row, 'brand'),
-  foundOn: str(row, 'found_on'),
-  foundLocation: str(row, 'found_location'),
-  publicDescription: str(row, 'public_description') ?? '',
-  photoPath: strOrNull(row, 'photo_path'),
-  status: row.status as ItemStatus,
-  createdAt: str(row, 'created_at'),
+/** Für Zeilen der View public_items und – mit denselben Spalten – der Tabelle found_items. */
+export const toPublicItem = (row: PublicItemRow): PublicItem => ({
+  id: row.id ?? '',
+  organisationId: row.organisation_id ?? '',
+  itemNumber: row.item_number ?? '',
+  title: row.title ?? '',
+  category: row.category ?? 'other',
+  colors: row.colors ?? [],
+  brand: row.brand ?? null,
+  foundOn: row.found_on ?? '',
+  foundLocation: row.found_location ?? '',
+  publicDescription: row.public_description ?? '',
+  photoPath: row.photo_path ?? null,
+  status: row.status ?? 'available',
+  createdAt: row.created_at ?? '',
 })
 
-export const toStaffItem = (row: Row): StaffItem => {
-  const internalRaw = row.found_item_internal as Row | Row[] | null
-  const internal = (Array.isArray(internalRaw) ? internalRaw[0] : internalRaw) ?? {}
+export const toStaffItem = (row: StaffItemRow): StaffItem => {
+  const internalRaw = row.found_item_internal
+  const internal = Array.isArray(internalRaw) ? internalRaw[0] : internalRaw
   return {
     ...toPublicItem(row),
-    isPublic: row.is_public as boolean,
-    createdBy: strOrNull(row, 'created_by'),
-    updatedAt: str(row, 'updated_at'),
-    identifyingFeature: (internal.identifying_feature as string) ?? '',
-    internalNote: (internal.internal_note as string) ?? '',
-    storageLocation: (internal.storage_location as string) ?? '',
+    isPublic: row.is_public,
+    createdBy: row.created_by,
+    updatedAt: row.updated_at,
+    identifyingFeature: internal?.identifying_feature ?? '',
+    internalNote: internal?.internal_note ?? '',
+    storageLocation: internal?.storage_location ?? '',
   }
 }
 
-/** Treffer aus den RPCs (bereits camelCase). */
-export const toMatchItem = (row: Row): MatchItem => ({
-  id: str(row, 'id'),
-  organisationId: str(row, 'organisationId'),
-  organisationName: str(row, 'organisationName'),
-  organisationSlug: str(row, 'organisationSlug'),
-  itemNumber: str(row, 'itemNumber'),
-  title: str(row, 'title'),
-  category: row.category as ItemCategory,
-  colors: (row.colors ?? []) as ItemColor[],
-  brand: strOrNull(row, 'brand'),
-  foundOn: str(row, 'foundOn'),
-  foundLocation: str(row, 'foundLocation'),
-  publicDescription: (row.publicDescription as string) ?? '',
-  photoPath: strOrNull(row, 'photoPath'),
-  status: row.status as ItemStatus,
-  reasons: (row.reasons ?? []) as string[],
-  score: row.score as number | undefined,
-  isPublic: row.isPublic as boolean | undefined,
-  notifiedAt: (row.notifiedAt ?? null) as string | null,
+/** Treffer aus den RPCs (bereits camelCase, mit zod geprüft). */
+export const toMatchItem = (row: MatchItemJson): MatchItem => ({
+  id: row.id,
+  organisationId: row.organisationId,
+  organisationName: row.organisationName,
+  organisationSlug: row.organisationSlug,
+  itemNumber: row.itemNumber,
+  title: row.title,
+  category: row.category,
+  colors: row.colors ?? [],
+  brand: row.brand ?? null,
+  foundOn: row.foundOn,
+  foundLocation: row.foundLocation,
+  publicDescription: row.publicDescription ?? '',
+  photoPath: row.photoPath ?? null,
+  status: row.status,
+  reasons: row.reasons ?? [],
+  score: row.score,
+  isPublic: row.isPublic,
+  notifiedAt: row.notifiedAt ?? null,
   source: row.source === 'ki' ? 'ki' : 'regel',
 })
 
-export const toLossReport = (row: Row): LossReport => ({
-  id: str(row, 'id'),
-  organisationId: strOrNull(row, 'organisation_id'),
-  reporterName: strOrNull(row, 'reporter_name'),
-  reporterEmail: str(row, 'reporter_email'),
-  title: str(row, 'title'),
-  category: row.category as ItemCategory,
-  colors: (row.colors ?? []) as ItemColor[],
-  brand: strOrNull(row, 'brand'),
-  description: str(row, 'description') ?? '',
-  privateFeature: str(row, 'private_feature') ?? '',
-  lostLocation: str(row, 'lost_location') ?? '',
-  lostFrom: str(row, 'lost_from'),
-  lostTo: str(row, 'lost_to'),
-  lostDateUncertain: Boolean(row.lost_date_uncertain),
-  status: row.status as LossReport['status'],
-  createdAt: str(row, 'created_at'),
-  closedAt: strOrNull(row, 'closed_at'),
+export const toLossReport = (row: Tables<'loss_reports'>): LossReport => ({
+  id: row.id,
+  organisationId: row.organisation_id,
+  reporterName: row.reporter_name,
+  reporterEmail: row.reporter_email,
+  title: row.title,
+  category: row.category,
+  colors: row.colors,
+  brand: row.brand,
+  description: row.description,
+  privateFeature: row.private_feature,
+  lostLocation: row.lost_location,
+  lostFrom: row.lost_from,
+  lostTo: row.lost_to,
+  lostDateUncertain: row.lost_date_uncertain,
+  status: row.status,
+  createdAt: row.created_at,
+  closedAt: row.closed_at,
 })
 
-export const toClaim = (row: Row): Claim => ({
-  id: str(row, 'id'),
-  itemId: str(row, 'item_id'),
-  organisationId: str(row, 'organisation_id'),
-  claimantName: str(row, 'claimant_name'),
-  claimantEmail: str(row, 'claimant_email'),
-  claimantPhone: strOrNull(row, 'claimant_phone'),
-  message: str(row, 'message') ?? '',
-  recognitionText: str(row, 'recognition_text'),
-  pickupByOther: Boolean(row.pickup_by_other),
-  pickupPersonName: strOrNull(row, 'pickup_person_name'),
-  status: row.status as Claim['status'],
-  pickupInstructions: strOrNull(row, 'pickup_instructions'),
-  decisionNote: strOrNull(row, 'decision_note'),
-  createdAt: str(row, 'created_at'),
-  confirmedAt: strOrNull(row, 'confirmed_at'),
-  rejectedAt: strOrNull(row, 'rejected_at'),
-  completedAt: strOrNull(row, 'completed_at'),
+export const toClaim = (row: Tables<'return_requests'>): Claim => ({
+  id: row.id,
+  itemId: row.item_id,
+  organisationId: row.organisation_id,
+  claimantName: row.claimant_name,
+  claimantEmail: row.claimant_email,
+  claimantPhone: row.claimant_phone,
+  message: row.message,
+  recognitionText: row.recognition_text,
+  pickupByOther: row.pickup_by_other,
+  pickupPersonName: row.pickup_person_name,
+  status: row.status,
+  pickupInstructions: row.pickup_instructions,
+  decisionNote: row.decision_note,
+  createdAt: row.created_at,
+  confirmedAt: row.confirmed_at,
+  rejectedAt: row.rejected_at,
+  completedAt: row.completed_at,
 })
 
-export const toEmail = (row: Row): Email => ({
-  id: str(row, 'id'),
-  recipient: str(row, 'recipient'),
-  subject: str(row, 'subject'),
-  body: str(row, 'body'),
-  linkPath: strOrNull(row, 'link_path'),
-  createdAt: str(row, 'created_at'),
-  deliveryStatus: row.delivery_status as Email['deliveryStatus'],
-  deliveryNote: strOrNull(row, 'delivery_note'),
-  returnRequestId: strOrNull(row, 'return_request_id'),
-  lossReportId: strOrNull(row, 'loss_report_id'),
+export const toEmail = (row: Tables<'simulated_emails'>): Email => ({
+  id: row.id,
+  recipient: row.recipient,
+  subject: row.subject,
+  body: row.body,
+  linkPath: row.link_path,
+  createdAt: row.created_at,
+  deliveryStatus: row.delivery_status,
+  deliveryNote: row.delivery_note,
+  returnRequestId: row.return_request_id,
+  lossReportId: row.loss_report_id,
 })
 
-export const toHistory = (row: Row): ItemHistoryEntry => ({
-  id: row.id as number,
-  field: str(row, 'field'),
-  oldValue: strOrNull(row, 'old_value'),
-  newValue: strOrNull(row, 'new_value'),
-  changedAt: str(row, 'changed_at'),
-  changedBy: strOrNull(row, 'changed_by'),
+export const toHistory = (row: Tables<'item_history'>): ItemHistoryEntry => ({
+  id: row.id,
+  field: row.field,
+  oldValue: row.old_value,
+  newValue: row.new_value,
+  changedAt: row.changed_at,
+  changedBy: row.changed_by,
 })

@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabase'
 import type { ClaimStatus, Email, ItemCategory, ItemColor, LossStatus, MatchItem } from '@/domain/types'
-import { unwrap } from './errors'
+import { parseResponse, unwrap } from './errors'
 import { toMatchItem } from './mappers'
+import { matchListSchema, myClaimSchema, myLossSchema } from './rpcSchemas'
 
 /** Abläufe ohne Konto: Verlust melden, «Das gehört mir», persönliche Links. */
 
@@ -22,8 +23,8 @@ export interface LossReportInput {
 }
 
 export const createLossReport = async (input: LossReportInput): Promise<string> =>
-  unwrap(
-    await supabase.rpc('create_loss_report', {
+  await unwrap(
+    supabase.rpc('create_loss_report', {
       p_organisation_id: input.organisationId,
       p_title: input.title,
       p_category: input.category,
@@ -38,13 +39,13 @@ export const createLossReport = async (input: LossReportInput): Promise<string> 
       p_email: input.email,
       p_name: input.name,
     }),
-  ) as string
+  )
 
 export type DraftCriteria = Pick<LossReportInput, 'organisationId' | 'title' | 'category' | 'colors' | 'brand' | 'description' | 'lostLocation' | 'lostFrom' | 'lostTo'>
 
 export const matchDraft = async (draft: DraftCriteria): Promise<MatchItem[]> => {
-  const rows = unwrap(
-    await supabase.rpc('match_for_draft', {
+  const data = await unwrap(
+    supabase.rpc('match_for_draft', {
       p_organisation_id: draft.organisationId,
       p_title: draft.title,
       p_category: draft.category,
@@ -55,8 +56,8 @@ export const matchDraft = async (draft: DraftCriteria): Promise<MatchItem[]> => 
       p_lost_from: draft.lostFrom,
       p_lost_to: draft.lostTo,
     }),
-  ) as Record<string, unknown>[]
-  return rows.map(toMatchItem)
+  )
+  return parseResponse(matchListSchema, data).map(toMatchItem)
 }
 
 export interface MyLoss {
@@ -80,12 +81,36 @@ export interface MyLoss {
   emails: Email[]
 }
 
+type EmailJson = { id: string; subject: string; body: string; linkPath?: string | null; createdAt: string; deliveryStatus: Email['deliveryStatus'] }
+const toPublicEmail = (email: EmailJson): Email => ({ ...email, linkPath: email.linkPath ?? null })
+
 export const getMyLoss = async (token: string): Promise<MyLoss | null> => {
-  const data = unwrap(await supabase.rpc('get_my_loss', { p_token: token })) as (Omit<MyLoss, 'matches'> & { matches: Record<string, unknown>[] }) | null
-  return data ? { ...data, matches: data.matches.map(toMatchItem) } : null
+  const data = await unwrap(supabase.rpc('get_my_loss', { p_token: token }))
+  if (data === null) return null
+  const loss = parseResponse(myLossSchema, data)
+  return {
+    id: loss.id,
+    organisationId: loss.organisationId ?? null,
+    organisationName: loss.organisationName ?? null,
+    title: loss.title,
+    category: loss.category,
+    colors: loss.colors ?? [],
+    brand: loss.brand ?? null,
+    description: loss.description ?? '',
+    lostLocation: loss.lostLocation ?? '',
+    lostFrom: loss.lostFrom,
+    lostTo: loss.lostTo,
+    lostDateUncertain: loss.lostDateUncertain ?? false,
+    reporterName: loss.reporterName ?? null,
+    status: loss.status,
+    createdAt: loss.createdAt,
+    closedAt: loss.closedAt ?? null,
+    matches: (loss.matches ?? []).map(toMatchItem),
+    emails: (loss.emails ?? []).map(toPublicEmail),
+  }
 }
 
-export const closeMyLoss = async (token: string): Promise<boolean> => unwrap(await supabase.rpc('close_my_loss', { p_token: token })) as boolean
+export const closeMyLoss = async (token: string): Promise<boolean> => await unwrap(supabase.rpc('close_my_loss', { p_token: token }))
 
 export interface ClaimInput {
   itemId: string
@@ -99,8 +124,8 @@ export interface ClaimInput {
 }
 
 export const createClaim = async (input: ClaimInput): Promise<string> =>
-  unwrap(
-    await supabase.rpc('create_claim', {
+  await unwrap(
+    supabase.rpc('create_claim', {
       p_item_id: input.itemId,
       p_recognition_text: input.recognitionText,
       p_email: input.email,
@@ -110,7 +135,7 @@ export const createClaim = async (input: ClaimInput): Promise<string> =>
       p_pickup_by_other: input.pickupByOther,
       p_pickup_person_name: input.pickupPersonName,
     }),
-  ) as string
+  )
 
 export interface MyClaim {
   status: ClaimStatus
@@ -136,5 +161,28 @@ export interface MyClaim {
   emails: Email[]
 }
 
-export const getMyClaim = async (token: string): Promise<MyClaim | null> =>
-  unwrap(await supabase.rpc('get_my_claim', { p_token: token })) as MyClaim | null
+export const getMyClaim = async (token: string): Promise<MyClaim | null> => {
+  const data = await unwrap(supabase.rpc('get_my_claim', { p_token: token }))
+  if (data === null) return null
+  const claim = parseResponse(myClaimSchema, data)
+  return {
+    status: claim.status,
+    claimantName: claim.claimantName,
+    pickupByOther: claim.pickupByOther ?? false,
+    pickupPersonName: claim.pickupPersonName ?? null,
+    pickupInstructions: claim.pickupInstructions ?? null,
+    decisionNote: claim.decisionNote ?? null,
+    createdAt: claim.createdAt,
+    confirmedAt: claim.confirmedAt ?? null,
+    rejectedAt: claim.rejectedAt ?? null,
+    completedAt: claim.completedAt ?? null,
+    item: { ...claim.item, colors: claim.item.colors ?? [], photoPath: claim.item.photoPath ?? null },
+    office: {
+      ...claim.office,
+      dropOffLocation: claim.office.dropOffLocation ?? null,
+      openingHours: claim.office.openingHours ?? null,
+      pickupRules: claim.office.pickupRules ?? null,
+    },
+    emails: (claim.emails ?? []).map(toPublicEmail),
+  }
+}

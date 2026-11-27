@@ -43,6 +43,20 @@ pnpm fn:deploy                                               # Edge Functions «
 
 Für spätere Schema-Änderungen reicht `pnpm db:push` (nur neue Migrationen, Daten bleiben).
 
+### Datenbanktypen
+
+Der Supabase-Client ist typisiert (`createClient` mit den Typen aus `src/lib/database.types.ts`, Kurzformen
+`Tables<'found_items'>`, `Views<'public_items'>` in `src/lib/db.ts`). Die Datei wird nie von Hand geändert.
+**Nach jeder neuen Migration die Typen neu generieren und mitcommitten:**
+
+```bash
+pnpm exec supabase start      # lokale Supabase (Docker)
+pnpm db:types:local           # schreibt src/lib/database.types.ts aus der lokalen Datenbank
+```
+
+Antworten der Datenbankfunktionen mit `jsonb` (z. B. `get_my_loss`, `match_for_item`) und der Edge Function
+werden zusätzlich zur Laufzeit mit zod geprüft (`src/services/rpcSchemas.ts`, `src/services/ai.ts`).
+
 Im Dashboard unter **Authentication → Sign In / Providers** «Allow new users to sign up» **ausschalten**
 (Konten für Fundstellen legt nur das Team an).
 
@@ -95,6 +109,7 @@ Adressen auf `.example` und `.invalid` (alle Demo-Daten) werden nie angeschriebe
 | `pnpm fn:test` | Deno-Tests der Edge Functions (Mock-Anbieter, Timeout, Entfernen von Kontaktdaten, Validierung, erfundene IDs, Cache) |
 | `pnpm test:e2e` | Playwright: Kernabläufe, 360 px und 1280 px, axe-Barrierefreiheit (siehe unten) |
 | `pnpm db:push` | Neue Migrationen ins verknüpfte Projekt |
+| `pnpm db:types:local` | Datenbanktypen aus der lokalen Supabase generieren (nach jeder Migration) |
 | `pnpm fn:deploy` | Edge Functions deployen |
 
 **E2E-Tests** laufen gegen das Backend aus `.env.local` (oder `E2E_SUPABASE_URL` / `E2E_SUPABASE_ANON_KEY`)

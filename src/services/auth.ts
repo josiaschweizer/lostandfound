@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import type { MemberRole } from '@/domain/types'
-import { unwrap } from './errors'
+import { throwIfError, unwrap } from './errors'
 
 export interface Membership {
   userId: string
@@ -10,7 +10,8 @@ export interface Membership {
 }
 
 export const signIn = async (email: string, password: string): Promise<void> => {
-  unwrap(await supabase.auth.signInWithPassword({ email, password }))
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  throwIfError(error)
 }
 
 export const signOut = async (): Promise<void> => {
@@ -19,10 +20,8 @@ export const signOut = async (): Promise<void> => {
 }
 
 export const getMembership = async (userId: string): Promise<Membership | null> => {
-  const row = unwrap(await supabase.from('memberships').select('*').eq('user_id', userId).maybeSingle()) as Record<string, unknown> | null
-  return row
-    ? { userId: row.user_id as string, organisationId: row.organisation_id as string, fullName: row.full_name as string, role: row.role as MemberRole }
-    : null
+  const row = await unwrap(supabase.from('memberships').select('user_id, organisation_id, full_name, role').eq('user_id', userId).maybeSingle())
+  return row ? { userId: row.user_id, organisationId: row.organisation_id, fullName: row.full_name, role: row.role } : null
 }
 
 /** Demo-Konten aus supabase/migrations/…_demo.sql (alle erfunden). */
