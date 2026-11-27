@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Pro Branch bzw. Pull Request nur der neueste Lauf; ältere Läufe werden abgebrochen.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 22
+  # Gleiche Version wie die Dev-Abhängigkeit «supabase» in pnpm-lock.yaml
+  SUPABASE_CLI_VERSION: 2.122.1
+
+jobs:
+  check:
+    name: Typecheck, Lint, Unit-Tests, Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+
+  functions:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: pnpm fn:test
+
+  db:
+    name: SQL-Checks und Datenbanktypen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # SQL-Checks (db-tests/run.sh) brauchen ein leeres Postgres 16/17, in dem sie die Datenbank lf_check
+    # neu anlegen; die Supabase-Rollen und -Schemas bildet db-tests/stub.sql nach.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: Lokale Supabase starten (Migrationen und Seed)
+        run: supabase start -x studio,imgproxy
+      - name: SQL-Checks
+        run: pnpm db:check
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+      - name: Datenbanktypen neu generieren
+        run: pnpm db:types:local
+      - name: Datenbanktypen sind aktuell
+        run: |
+          if ! git diff --exit-code -- src/lib/database.types.ts; then
+            echo "::error file=src/lib/database.types.ts::Datenbanktypen veraltet. Lokal 'pnpm db:types:local' ausführen und committen."
+            exit 1
+          fi
+
+  e2e:
+    name: E2E (Playwright, lokale Supabase)
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+      - name: KI-Mock für die Edge Function «ai» (kein Schlüssel nötig)
+        run: echo "AI_PROVIDER=mock" > supabase/functions/.env
+      - name: Lokale Supabase starten (Migrationen, Seed, Edge Functions)
+        run: supabase start -x studio,imgproxy
+      - name: URL und anon key aus dem lokalen Status übernehmen
+        run: |
+          supabase status -o env \
+            --override-name api.url=E2E_SUPABASE_URL \
+            --override-name auth.anon_key=E2E_SUPABASE_ANON_KEY \
+            | grep -E '^E2E_SUPABASE_(URL|ANON_KEY)=' \
+            | sed -E 's/^([A-Z0-9_]+)="(.*)"$/\1=\2/' >> "$GITHUB_ENV"
+      - name: Playwright Chromium installieren
+        run: pnpm exec playwright install --with-deps chromium
+      - name: E2E-Tests
+        run: pnpm test:e2e
+      - name: Playwright-Report hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

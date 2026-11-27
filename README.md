@@ -124,6 +124,19 @@ Alles auf einmal:
 pnpm lint && pnpm typecheck && pnpm test && pnpm fn:test && pnpm db:check && pnpm test:e2e
 ```
 
+## CI (GitHub Actions)
+
+`.github/workflows/ci.yml` läuft bei jedem Push und Pull Request; ältere Läufe desselben Branches werden abgebrochen.
+
+| Job | Inhalt |
+| --- | --- |
+| `check` | `pnpm install --frozen-lockfile`, `typecheck`, `lint`, `test`, `build` (Node 22) |
+| `functions` | Deno-Tests der Edge Functions (`pnpm fn:test`) |
+| `db` | lokale Supabase starten, SQL-Checks (`pnpm db:check` gegen ein Postgres-17-Service), Datenbanktypen neu generieren und mit `git diff --exit-code` prüfen |
+| `e2e` | nach `check`: lokale Supabase mit KI-Mock starten, URL und anon key aus `supabase status` übernehmen, Playwright (alle vier Viewports); bei Fehlern wird `playwright-report` hochgeladen |
+
+Es sind keine Secrets nötig: Die E2E-Tests laufen nur gegen die lokale Supabase im Runner.
+
 ## Ordner
 
 ```text
