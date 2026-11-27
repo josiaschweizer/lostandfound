@@ -172,7 +172,7 @@ export const ItemDetailPage = () => {
               <ul className="space-y-3">
                 {(matches.data ?? []).map((m) => (
                   <li key={m.reportId} className="flex flex-wrap items-center gap-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200">
-                    <Link to={`/verwaltung/meldungen/${m.reportId}`} className="min-w-0 flex-1 hover:text-brand-700">
+                    <Link to={`/verwaltung/meldungen/${m.reportId}`} className="min-w-0 flex-1 basis-56 hover:text-brand-700">
                       <span className="flex flex-wrap items-center gap-2 font-semibold">
                         {m.title}{' '}
                         {m.source === 'ki' ? <AiChip label={`${t.ai.chip} · ${t.ai.score(m.score)}`} /> : <Badge tone="brand">{t.admin.reports.score(m.score)}</Badge>}

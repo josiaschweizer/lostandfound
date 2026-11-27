@@ -168,6 +168,8 @@ export const ItemForm = ({ item, onSubmit, onCancel }: { item?: StaffItem; onSub
               capture="environment"
               className="sr-only"
               id="item-photo"
+              aria-label={t.admin.itemForm.photoButton}
+              tabIndex={-1}
               onChange={(event) => choosePhoto(event.target.files?.[0] ?? null)}
             />
             <Button variant="secondary" icon={<Camera className="size-5" aria-hidden />} onClick={() => fileInput.current?.click()}>

@@ -54,16 +54,16 @@ export const PublicLayout = () => (
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] text-sm text-stone-600">
         <p>{t.footer.project}</p>
         <nav aria-label={t.nav.forOffices} className="flex flex-wrap gap-x-4">
-          <Link to="/fundstellen" className="inline-flex min-h-11 items-center hover:text-stone-900 hover:underline">
+          <Link to="/fundstellen" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-stone-900 hover:underline">
             {t.nav.offices}
           </Link>
-          <Link to="/meine-meldungen" className="inline-flex min-h-11 items-center hover:text-stone-900 hover:underline">
+          <Link to="/meine-meldungen" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-stone-900 hover:underline">
             {t.nav.myReports}
           </Link>
-          <Link to="/hilfe" className="inline-flex min-h-11 items-center hover:text-stone-900 hover:underline">
+          <Link to="/hilfe" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-stone-900 hover:underline">
             {t.nav.help}
           </Link>
-          <Link to="/verwaltung" className="inline-flex min-h-11 items-center hover:text-stone-900 hover:underline">
+          <Link to="/verwaltung" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-stone-900 hover:underline">
             {t.nav.forOffices}
           </Link>
         </nav>

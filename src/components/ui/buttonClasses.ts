@@ -13,9 +13,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 /** Tippflächen mind. 44 × 44 px (KONZEPT 9.2). */
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'min-h-11 px-3 text-sm gap-1.5',
-  md: 'min-h-11 px-4 text-base gap-2',
-  lg: 'min-h-12 px-5 text-base gap-2',
+  sm: 'min-h-11 min-w-11 px-3 text-sm gap-1.5',
+  md: 'min-h-11 min-w-11 px-4 text-base gap-2',
+  lg: 'min-h-12 min-w-12 px-5 text-base gap-2',
 }
 
 export const buttonClasses = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) =>

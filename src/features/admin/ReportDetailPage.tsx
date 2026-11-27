@@ -122,7 +122,7 @@ export const ReportDetailPage = () => {
             <ul className="space-y-3" data-testid="report-matches">
               {(matches.data ?? []).map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200">
-                  <Link to={`/verwaltung/funde/${m.id}`} className="flex min-w-0 flex-1 items-center gap-3 hover:text-brand-700">
+                  <Link to={`/verwaltung/funde/${m.id}`} className="flex min-w-0 flex-1 basis-56 items-center gap-3 hover:text-brand-700">
                     <ItemImage photoPath={m.photoPath} category={m.category} title={m.title} className="size-14 shrink-0 rounded-xl" />
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2 font-semibold">
