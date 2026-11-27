@@ -20,18 +20,34 @@ export const readSavedLinksRaw = (): string => {
   }
 }
 
+const isSavedLink = (value: unknown): value is SavedLink =>
+  typeof value === 'object' &&
+  value !== null &&
+  'kind' in value &&
+  (value.kind === 'loss' || value.kind === 'claim') &&
+  'token' in value &&
+  typeof value.token === 'string' &&
+  value.token !== '' &&
+  'title' in value &&
+  typeof value.title === 'string' &&
+  'createdAt' in value &&
+  typeof value.createdAt === 'string'
+
+/** Liest den gespeicherten Inhalt. Kaputte oder fremde Einträge werden übersprungen. */
 export const parseSavedLinks = (raw: string): SavedLink[] => {
   try {
     const value: unknown = raw ? JSON.parse(raw) : []
-    return Array.isArray(value) ? (value as SavedLink[]) : []
+    return Array.isArray(value) ? value.filter(isSavedLink) : []
   } catch {
     return []
   }
 }
 
+export const MAX_SAVED_LINKS = 20
+
 const write = (links: SavedLink[]) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(links.slice(0, 20)))
+    localStorage.setItem(KEY, JSON.stringify(links.slice(0, MAX_SAVED_LINKS)))
   } catch {
     /* Speicher nicht verfügbar – der Link aus der E-Mail funktioniert trotzdem */
   }

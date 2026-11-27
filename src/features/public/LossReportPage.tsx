@@ -3,10 +3,9 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router'
-import { z } from 'zod'
 import { t } from '@/i18n/de-CH'
 import { addDays, formatShortDate, startOfWeek, todayIso } from '@/domain/dates'
-import { CATEGORIES, COLORS, isCategory, isColor, type ItemColor } from '@/domain/types'
+import { CATEGORIES, isCategory, isColor, type ItemColor } from '@/domain/types'
 import { queryKeys } from '@/lib/queryKeys'
 import { saveLink } from '@/lib/savedLinks'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -23,29 +22,10 @@ import { Disclosure } from '@/components/ui/Disclosure'
 import { StickyActions } from '@/components/ui/StickyActions'
 import { Card, PageHeader } from '@/components/ui/Layout'
 import { cn } from '@/components/ui/cn'
+import { lossReportSchema, type LossReportValues } from './lossReportSchema'
 import { useOffices } from './queries'
 
-const e = t.loss.errors
-const schema = z
-  .object({
-    title: z.string().trim().min(2, e.what).max(120, e.what),
-    category: z.enum(CATEGORIES, { error: e.category }),
-    colors: z.array(z.enum(COLORS)).max(3),
-    brand: z.string().trim().max(80, e.tooLong),
-    description: z.string().trim().max(1000, e.tooLong),
-    privateFeature: z.string().trim().max(500, e.tooLong),
-    organisationId: z.string(),
-    lostLocation: z.string().trim().max(200, e.tooLong),
-    lostFrom: z.string(),
-    lostTo: z.string(),
-    lostDateUncertain: z.boolean(),
-    email: z.string().trim().email(e.email).max(200, e.tooLong),
-    name: z.string().trim().max(120, e.tooLong),
-  })
-  .refine((v) => v.lostDateUncertain || v.lostFrom !== '', { path: ['lostFrom'], message: e.date })
-  .refine((v) => v.lostDateUncertain || v.lostTo <= todayIso(), { path: ['lostFrom'], message: e.future })
-
-type FormValues = z.infer<typeof schema>
+type FormValues = LossReportValues
 type FieldName = keyof FormValues
 
 const STEPS: FieldName[][] = [
@@ -84,7 +64,7 @@ export const LossReportPage = () => {
 
   const presetCategory = params.get('kat')
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(lossReportSchema),
     mode: 'onTouched',
     defaultValues: {
       title: params.get('titel')?.slice(0, 120) ?? '',

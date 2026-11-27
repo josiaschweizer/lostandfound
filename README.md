@@ -104,7 +104,7 @@ Adressen auf `.example` und `.invalid` (alle Demo-Daten) werden nie angeschriebe
 | `pnpm dev` | Dev-Server auf Port 5173 |
 | `pnpm build` | Typecheck + Produktions-Build nach `dist/` |
 | `pnpm lint` / `pnpm typecheck` | oxlint / TypeScript |
-| `pnpm test` | Unit-Tests (Vitest): Suche, Normalisierung, Datumslogik, Texte |
+| `pnpm test` | Unit-Tests (Vitest): Suche, Normalisierung, Datumslogik, Texte, Mapper, RPC-Antworten, URL-Filter, gespeicherte Links, Formular-Schemas |
 | `pnpm db:check` | 117 SQL-Checks (RLS, Token, Matching-Testfälle, Ratenbegrenzung, Reset) gegen ein lokales Postgres |
 | `pnpm fn:test` | Deno-Tests der Edge Functions (Mock-Anbieter, Timeout, Entfernen von Kontaktdaten, Validierung, erfundene IDs, Cache) |
 | `pnpm test:e2e` | Playwright: Kernabläufe, 360 px und 1280 px, axe-Barrierefreiheit (siehe unten) |

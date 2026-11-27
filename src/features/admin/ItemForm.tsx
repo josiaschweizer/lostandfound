@@ -2,10 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Camera, Lock, Trash2 } from 'lucide-react'
-import { z } from 'zod'
 import { t } from '@/i18n/de-CH'
 import { todayIso } from '@/domain/dates'
-import { CATEGORIES, COLORS, type StaffItem } from '@/domain/types'
+import { CATEGORIES, type StaffItem } from '@/domain/types'
 import { useStaff } from '@/app/auth'
 import { photoSuggest, type ExtractedFields } from '@/services/ai'
 import { useMutation } from '@tanstack/react-query'
@@ -21,23 +20,10 @@ import { Alert } from '@/components/ui/Feedback'
 import { Checkbox, ErrorSummary, Field, Input, RequiredLegend, Select, Textarea } from '@/components/ui/Form'
 import { Card } from '@/components/ui/Layout'
 import { StickyActions } from '@/components/ui/StickyActions'
+import { itemSchema, type ItemValues } from './itemSchema'
 import { useStaffItems } from './queries'
 
-const e = t.admin.itemForm.errors
-const schema = z.object({
-  title: z.string().trim().min(2, e.title).max(120, e.title),
-  category: z.enum(CATEGORIES, { error: e.category }),
-  colors: z.array(z.enum(COLORS)).min(1, e.colors).max(3),
-  foundLocation: z.string().trim().min(1, e.foundLocation).max(200, e.tooLong),
-  storageLocation: z.string().trim().min(1, e.storageLocation).max(200, e.tooLong),
-  foundOn: z.string().min(1, e.foundOn).refine((v) => v <= todayIso(), e.foundOn),
-  brand: z.string().trim().max(80, e.tooLong),
-  publicDescription: z.string().trim().max(1000, e.tooLong),
-  identifyingFeature: z.string().trim().max(500, e.tooLong),
-  internalNote: z.string().trim().max(1000, e.tooLong),
-  isPublic: z.boolean(),
-})
-type FormValues = z.infer<typeof schema>
+type FormValues = ItemValues
 type FieldName = keyof FormValues
 
 const REQUIRED_ORDER: FieldName[] = ['title', 'category', 'colors', 'foundLocation', 'storageLocation', 'foundOn']
@@ -73,7 +59,7 @@ const useRecentPlaces = () => {
 export const ItemForm = ({ item, onSubmit, onCancel }: { item?: StaffItem; onSubmit: (input: ItemInput) => Promise<void>; onCancel?: () => void }) => {
   const { organisation } = useStaff()
   const places = useRecentPlaces()
-  const form = useForm<FormValues>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: toDefaults(item) })
+  const form = useForm<FormValues>({ resolver: zodResolver(itemSchema), mode: 'onTouched', defaultValues: toDefaults(item) })
   const { errors, isSubmitting, submitCount } = form.formState
   const [photoPath, setPhotoPath] = useState<string | null>(item?.photoPath ?? null)
   const [photoFile, setPhotoFile] = useState<File | null>(null)

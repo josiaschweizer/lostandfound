@@ -3,7 +3,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { z } from 'zod'
 import { t } from '@/i18n/de-CH'
 import { saveLink } from '@/lib/savedLinks'
 import { createClaim } from '@/services/public'
@@ -12,27 +11,15 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Feedback'
 import { Checkbox, Field, Input, RequiredLegend, Textarea } from '@/components/ui/Form'
 import { StickyActions } from '@/components/ui/StickyActions'
+import { claimSchema, type ClaimValues } from './claimSchema'
 
-const e = t.claim.errors
-const schema = z
-  .object({
-    recognitionText: z.string().trim().min(10, e.recognition).max(1000, e.tooLong),
-    email: z.string().trim().email(e.email).max(200, e.tooLong),
-    name: z.string().trim().min(1, e.name).max(120, e.tooLong),
-    phone: z.string().trim().max(40, e.tooLong),
-    message: z.string().trim().max(1000, e.tooLong),
-    pickupByOther: z.boolean(),
-    pickupPersonName: z.string().trim().max(120, e.tooLong),
-  })
-  .refine((v) => !v.pickupByOther || v.pickupPersonName.length > 0, { path: ['pickupPersonName'], message: e.pickupPerson })
-
-type FormValues = z.infer<typeof schema>
+type FormValues = ClaimValues
 
 /** «Das gehört mir» – Rückgabe-Anfrage ohne Konto. Fehler erst nach Absenden oder Verlassen des Felds. */
 export const ClaimForm = ({ itemId, itemTitle }: { itemId: string; itemTitle: string }) => {
   const [token, setToken] = useState<string | null>(null)
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(claimSchema),
     mode: 'onTouched',
     defaultValues: { recognitionText: '', email: '', name: '', phone: '', message: '', pickupByOther: false, pickupPersonName: '' },
   })

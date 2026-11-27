@@ -8,6 +8,13 @@ const PARAMS = { query: 'q', category: 'kat', colors: 'farbe', from: 'von', to: 
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
+/** Nur echte Kalendertage im Format JJJJ-MM-TT (z. B. kein 2026-02-30). */
+const isIsoDate = (value: string): boolean => {
+  if (!ISO_DATE.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
 export const parseFilters = (params: URLSearchParams): CatalogFilters => {
   const category = params.get(PARAMS.category)
   const from = params.get(PARAMS.from) ?? ''
@@ -16,8 +23,8 @@ export const parseFilters = (params: URLSearchParams): CatalogFilters => {
     query: params.get(PARAMS.query) ?? '',
     category: isCategory(category) ? category : '',
     colors: (params.get(PARAMS.colors) ?? '').split(',').filter(isColor),
-    from: ISO_DATE.test(from) ? from : '',
-    to: ISO_DATE.test(to) ? to : '',
+    from: isIsoDate(from) ? from : '',
+    to: isIsoDate(to) ? to : '',
     officeId: params.get(PARAMS.officeId) ?? '',
   }
 }

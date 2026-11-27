@@ -292,6 +292,7 @@ export const t = {
       category: 'Bitte wähle eine Kategorie.',
       date: 'Bitte wähle ein Datum oder «Weiss nicht genau».',
       future: 'Das Datum darf nicht in der Zukunft liegen.',
+      range: 'Das Enddatum darf nicht vor dem Startdatum liegen.',
       email: 'Bitte gib eine gültige E-Mail-Adresse an.',
       tooLong: 'Das ist zu lang.',
     },

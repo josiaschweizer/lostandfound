@@ -2,7 +2,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink } from 'lucide-react'
-import { z } from 'zod'
 import { t } from '@/i18n/de-CH'
 import { useStaff } from '@/app/auth'
 import { updateOfficeProfile } from '@/services/staff'
@@ -13,25 +12,17 @@ import { Alert } from '@/components/ui/Feedback'
 import { Field, Input, RequiredLegend, Textarea } from '@/components/ui/Form'
 import { PageHeader, Section } from '@/components/ui/Layout'
 import { StickyActions } from '@/components/ui/StickyActions'
+import { officeProfileSchema, type OfficeProfileInput, type OfficeProfileValues } from './officeProfileSchema'
 
-const e = t.admin.office.errors
-const schema = z.object({
-  dropOffLocation: z.string().trim().min(1, e.required).max(200),
-  openingHours: z.string().trim().min(1, e.required).max(200),
-  pickupRules: z.string().trim().max(1000),
-  contactEmail: z.string().trim().email(e.email),
-  contactPhone: z.string().trim().max(40),
-  retentionDays: z.coerce.number<string>().int().min(1, e.retention).max(3650, e.retention),
-})
-type FormInput = z.input<typeof schema>
-type FormValues = z.output<typeof schema>
+type FormInput = OfficeProfileInput
+type FormValues = OfficeProfileValues
 
 /** Fundstellen-Profil (nur Admin): Abgabeort, Öffnungszeiten, Abholregeln, Aufbewahrungsfrist. */
 export const OfficeProfilePage = () => {
   const { organisation, isAdmin } = useStaff()
   const queryClient = useQueryClient()
   const form = useForm<FormInput, unknown, FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(officeProfileSchema),
     defaultValues: {
       dropOffLocation: organisation.dropOffLocation,
       openingHours: organisation.openingHours,

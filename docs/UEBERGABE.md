@@ -84,7 +84,7 @@ KI überall dort, wo sie Arbeit spart – aber jede Funktion hat einen Weg ohne 
 | Ebene | Anzahl | Befehl |
 | --- | --- | --- |
 | SQL-Checks (RLS, Token, Matching-Testfälle 6.6, Limits, Reset, E-Mail, KI-Kontext, KI-Treffer, Cache) | 117 | `pnpm db:check` |
-| Unit (Vitest) | 20 | `pnpm test` |
+| Unit (Vitest) | 104 | `pnpm test` |
 | Edge Functions (Deno) | 21 | `pnpm fn:test` |
 | E2E (Playwright, je 360 px und 1280 px, inkl. axe und KI mit Mock) | 82 | `pnpm test:e2e` |
 
