@@ -1,0 +1,2 @@
+# Von «pnpm db:types:local» generiert: nicht von Hand ändern, Leerzeichen am Zeilenende stammen aus der Generierung
+src/lib/database.types.ts -whitespace linguist-generated=true

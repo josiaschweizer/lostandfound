@@ -4,10 +4,20 @@ import type { Database } from './database.types'
  * Kurzformen für die generierten Datenbanktypen (database.types.ts wird nicht von Hand geändert).
  * Tables<'found_items'> = Zeile einer Tabelle, Views<'public_items'> = Zeile einer View.
  */
-export type { Database, Enums, Json, Tables } from './database.types'
+export type { Database, Enums, Json } from './database.types'
 
 type PublicSchema = Database['public']
+type GeneratedTables = PublicSchema['Tables']
 type GeneratedFunctions = PublicSchema['Functions']
+
+/**
+ * Zeile einer Tabelle, wie sie `select('*')` liefert. Die Typgenerierung zählt Funktionen mit einer
+ * Tabellenzeile als Argument (z. B. ai_item_json) als berechnete Felder zur Zeile; die liefert
+ * PostgREST nur auf ausdrückliche Anfrage, deshalb fehlen sie hier.
+ */
+export type Tables<Name extends keyof GeneratedTables> = GeneratedTables[Name] extends { ComputedFields: infer Computed }
+  ? Omit<GeneratedTables[Name]['Row'], Computed & string>
+  : GeneratedTables[Name]['Row']
 
 export type Views<Name extends keyof PublicSchema['Views']> = PublicSchema['Views'][Name]['Row']
 

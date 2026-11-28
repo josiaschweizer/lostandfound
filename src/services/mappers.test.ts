@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Tables, Views } from '@/lib/db'
-import { toClaim, toEmail, toHistory, toLossReport, toMatchItem, toOrganisation, toPublicItem, toStaffItem, type StaffItemRow } from './mappers'
+import { toClaim, toEmail, toHistory, toLossReport, toMatchItem, toOrganisation, toPublicItem, toStaffItem, type PublicItemRow, type StaffItemRow } from './mappers'
 import type { MatchItemJson } from './rpcSchemas'
 
 const organisationRow: Tables<'organisations'> = {
@@ -54,7 +54,7 @@ const viewRow: Views<'public_items'> = {
   created_at: itemRow.created_at,
 }
 
-const nullViewRow: Views<'public_items'> = {
+const nullViewRow: PublicItemRow = {
   id: null,
   organisation_id: null,
   item_number: null,

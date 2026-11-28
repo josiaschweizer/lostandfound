@@ -10,7 +10,11 @@ import type { MatchItemJson } from './rpcSchemas'
  * ('' für Texte, [] für Listen, false für Ja/Nein).
  */
 
-type PublicItemRow = Views<'public_items'>
+/**
+ * Spalten der View public_items. Die Typgenerierung leitet ihre Nullbarkeit aus found_items ab;
+ * hier sind sie trotzdem nullable, damit eine geänderte View nie zu leeren Feldern ohne Standardwert führt.
+ */
+export type PublicItemRow = { [Column in keyof Views<'public_items'>]: Views<'public_items'>[Column] | null }
 type InternalRow = Pick<Tables<'found_item_internal'>, 'identifying_feature' | 'internal_note' | 'storage_location'>
 /** found_items mit eingebetteter Tabelle found_item_internal (select '*, found_item_internal(*)') */
 export type StaffItemRow = Tables<'found_items'> & { found_item_internal?: InternalRow | InternalRow[] | null }
