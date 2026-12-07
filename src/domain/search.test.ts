@@ -37,6 +37,18 @@ describe('Suche', () => {
     expect(searchCatalog(ITEMS, { ...EMPTY_FILTERS, query: 'OHRHÖRER' }, office).results.map((i) => i.id)).toEqual(['3'])
   })
 
+  it('Einzahl und Umlaut-Mehrzahl liefern dieselben Treffer (Rucksack / Rucksäcke)', () => {
+    const bags = [
+      item({ id: 'a', title: 'Rucksack' }),
+      item({ id: 'b', title: 'Rolltop-Rucksack' }),
+      item({ id: 'c', title: 'Turnbeutel' }),
+      item({ id: 'd', title: 'Brotdose', category: 'other' }),
+    ]
+    const ids = (query: string) => searchCatalog(bags, { ...EMPTY_FILTERS, query }, office).results.map((i) => i.id).sort()
+    expect(ids('Rucksäcke')).toEqual(ids('Rucksack'))
+    expect(ids('Rucksack')).not.toContain('d')
+  })
+
   it('kürzt einfache Pluralformen', () => {
     expect(stem('jacken')).toBe('jack')
     expect(stem('jacke')).toBe('jack')

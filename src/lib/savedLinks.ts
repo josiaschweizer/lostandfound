@@ -58,3 +58,41 @@ export const saveLink = (link: SavedLink) => write([link, ...parseSavedLinks(rea
 export const removeLink = (token: string) => write(parseSavedLinks(readSavedLinksRaw()).filter((l) => l.token !== token))
 
 export const linkPath = (link: Pick<SavedLink, 'kind' | 'token'>) => (link.kind === 'loss' ? `/verlust/${link.token}` : `/anfrage/${link.token}`)
+
+/**
+ * Kontaktangaben aus der letzten Verlustmeldung, damit die Rückgabe-Anfrage sie vorausfüllen kann
+ * (Befund Test C). Bleibt nur in diesem Browser, wie die Links.
+ */
+export interface SavedContact {
+  email: string
+  name: string
+}
+
+const CONTACT_KEY = 'lostandfound:contact'
+
+export const parseSavedContact = (raw: string | null): SavedContact | null => {
+  try {
+    const value: unknown = raw ? JSON.parse(raw) : null
+    if (typeof value !== 'object' || value === null || !('email' in value) || typeof value.email !== 'string') return null
+    const name = 'name' in value && typeof value.name === 'string' ? value.name : ''
+    return { email: value.email, name }
+  } catch {
+    return null
+  }
+}
+
+export const readSavedContact = (): SavedContact | null => {
+  try {
+    return parseSavedContact(localStorage.getItem(CONTACT_KEY))
+  } catch {
+    return null
+  }
+}
+
+export const saveContact = (contact: SavedContact) => {
+  try {
+    localStorage.setItem(CONTACT_KEY, JSON.stringify(contact))
+  } catch {
+    /* Speicher nicht verfügbar – dann wird eben nicht vorausgefüllt */
+  }
+}

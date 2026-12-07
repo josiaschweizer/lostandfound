@@ -1,9 +1,9 @@
 import { expect, hasHorizontalScroll, isMobile, test } from './fixtures'
 
-const ENTRIES = ['Suchen', 'Verlust melden', 'Gefunden?']
+const ENTRIES = ['Suchen', 'Verlust melden', 'Gefunden?', 'Meine Meldungen']
 
 test.describe('Grundlayout', () => {
-  test('Startseite lädt und zeigt die drei Einstiege', async ({ page }, testInfo) => {
+  test('Startseite lädt und zeigt die vier Einstiege', async ({ page }, testInfo) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Etwas verloren?')
 
@@ -26,9 +26,12 @@ test.describe('Grundlayout', () => {
     await expect(page.locator('header').getByRole('link', { name: 'Hilfe' })).toBeVisible()
   })
 
-  test('kein sichtbarer Link mit «Login» oder «Anmelden»; Verwaltung nur über «Für Fundstellen» im Footer', async ({ page }) => {
+  test('kein Link mit «Login» oder «Anmelden»; Verwaltung über «Für Fundstellen» in Kopfzeile und Footer', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('link', { name: /login|anmelden/i })).toHaveCount(0)
+    const headerLink = page.locator('header').getByRole('link', { name: 'Für Fundstellen' })
+    await expect(headerLink).toBeVisible()
+    await expect(headerLink).toHaveAttribute('href', '/verwaltung')
     const footerLink = page.locator('footer').getByRole('link', { name: 'Für Fundstellen' })
     await expect(footerLink).toHaveAttribute('href', '/verwaltung')
   })

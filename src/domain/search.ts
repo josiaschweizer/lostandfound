@@ -45,6 +45,13 @@ export const searchTerms = (query: string): string[] =>
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length >= 2 && !STOP_WORDS.has(word))
 
+/**
+ * Gleicht Umlaut-Plurale an («Rucksäcke» → «rucksacke», «Rucksack» → «rucksack»), damit Einzahl
+ * und Mehrzahl dieselben Treffer liefern (Befund Test C: «Rucksack» 3, «Rucksäcke» 4 Treffer).
+ * Wird auf Suchwort und Gegenstand gleich angewendet.
+ */
+export const foldUmlauts = (text: string): string => text.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u')
+
 interface Haystack {
   text: string
   words: string[]
@@ -63,11 +70,13 @@ const buildHaystack = (item: PublicItem, officeName: string): Haystack => {
       officeName,
     ].join(' '),
   )
-  return { text, words: text.split(/[^a-z0-9]+/).filter(Boolean) }
+  const folded = foldUmlauts(text)
+  return { text: folded, words: folded.split(/[^a-z0-9]+/).filter(Boolean) }
 }
 
 /** Kurze Wörter (z. B. «rot», «ID») müssen am Wortanfang stehen, längere dürfen auch in Zusammensetzungen vorkommen. */
-const termMatches = (term: string, hay: Haystack): boolean => {
+const termMatches = (rawTerm: string, hay: Haystack): boolean => {
+  const term = foldUmlauts(rawTerm)
   const stemmed = stem(term)
   if (stemmed.length < 4) return hay.words.some((word) => word === term || word.startsWith(stemmed))
   return hay.text.includes(stemmed)

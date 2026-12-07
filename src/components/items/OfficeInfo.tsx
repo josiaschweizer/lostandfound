@@ -4,8 +4,23 @@ import { t } from '@/i18n/de-CH'
 import type { Organisation } from '@/domain/types'
 import { cn } from '@/components/ui/cn'
 
-/** Abgabe-/Abholort, Öffnungszeiten und Abholregeln – immer sichtbar, nie zugeklappt (T8). */
-export const OfficeInfo = ({ office, title, linkName = true, className }: { office: Organisation; title?: string; linkName?: boolean; className?: string }) => (
+/**
+ * Abgabe-/Abholort, Öffnungszeiten und Abholregeln – immer sichtbar, nie zugeklappt (T8).
+ * `showRules={false}` auf der Abgabe-Seite für Finder: Abholregeln sind dort unnötig (Befund Test C).
+ */
+export const OfficeInfo = ({
+  office,
+  title,
+  linkName = true,
+  showRules = true,
+  className,
+}: {
+  office: Organisation
+  title?: string
+  linkName?: boolean
+  showRules?: boolean
+  className?: string
+}) => (
   <div className={cn('space-y-3', className)}>
     {title && <h2 className="text-lg font-semibold text-stone-900">{title}</h2>}
     <p className="flex gap-3">
@@ -35,7 +50,7 @@ export const OfficeInfo = ({ office, title, linkName = true, className }: { offi
         <span className="font-medium">{office.openingHours}</span>
       </span>
     </p>
-    {office.pickupRules && (
+    {showRules && office.pickupRules && (
       <p className="flex gap-3">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
         <span>

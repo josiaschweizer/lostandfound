@@ -1,14 +1,15 @@
 import { Link, NavLink, Outlet } from 'react-router'
-import { CircleHelp } from 'lucide-react'
+import { Building2, CircleHelp } from 'lucide-react'
 import { t } from '@/i18n/de-CH'
 import { cn } from '@/components/ui/cn'
 import { Logo } from './Logo'
 import { PUBLIC_NAV } from './navItems'
 
 /**
- * Öffentlicher Rahmen: Kopfzeile mit drei Einstiegen und «Hilfe», auf Mobile eine untere Leiste
- * mit Symbol und Beschriftung (kein Hamburger-Menü, KONZEPT 4). Der Verwaltungsbereich ist nur
- * über den Footer-Link «Für Fundstellen» erreichbar.
+ * Öffentlicher Rahmen: Kopfzeile mit vier Einstiegen, «Für Fundstellen» und «Hilfe», auf Mobile
+ * eine untere Leiste mit Symbol und Beschriftung (kein Hamburger-Menü, KONZEPT 4). Der dezente
+ * Link «Für Fundstellen» oben rechts führt zur Anmeldung (Befund Test C: im Footer kaum gefunden),
+ * der Footer-Link bleibt zusätzlich.
  */
 export const PublicLayout = () => (
   <div className="flex min-h-dvh flex-col">
@@ -31,18 +32,33 @@ export const PublicLayout = () => (
             </NavLink>
           ))}
         </nav>
-        <NavLink
-          to="/hilfe"
-          className={({ isActive }) =>
-            cn(
-              'flex min-h-11 items-center gap-1.5 rounded-lg px-3 font-medium transition',
-              isActive ? 'bg-brand-50 text-brand-800' : 'text-stone-700 hover:bg-stone-100',
-            )
-          }
-        >
-          <CircleHelp className="size-5" aria-hidden />
-          {t.nav.help}
-        </NavLink>
+        <div className="flex shrink-0 items-center">
+          <NavLink
+            to="/verwaltung"
+            className={({ isActive }) =>
+              cn(
+                'flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium whitespace-nowrap transition sm:px-3',
+                isActive ? 'bg-brand-50 text-brand-800' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+              )
+            }
+          >
+            <Building2 className="hidden size-4 shrink-0 sm:block" aria-hidden />
+            {t.nav.forOffices}
+          </NavLink>
+          <NavLink
+            to="/hilfe"
+            aria-label={t.nav.help}
+            className={({ isActive }) =>
+              cn(
+                'flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 font-medium transition sm:px-3',
+                isActive ? 'bg-brand-50 text-brand-800' : 'text-stone-700 hover:bg-stone-100',
+              )
+            }
+          >
+            <CircleHelp className="size-5" aria-hidden />
+            <span className="hidden sm:inline">{t.nav.help}</span>
+          </NavLink>
+        </div>
       </div>
     </header>
 
@@ -73,7 +89,7 @@ export const PublicLayout = () => (
     <nav
       data-bottom-nav
       aria-label={t.nav.main}
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-stone-200 bg-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-stone-200 bg-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {PUBLIC_NAV.map(({ to, label, icon: Icon }) => (
         <NavLink
@@ -81,12 +97,12 @@ export const PublicLayout = () => (
           to={to}
           className={({ isActive }) =>
             cn(
-              'flex h-16 flex-col items-center justify-center gap-1 text-sm font-medium transition',
+              'flex h-16 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs leading-tight font-medium transition min-[400px]:text-sm',
               isActive ? 'text-brand-700' : 'text-stone-600 hover:text-stone-900',
             )
           }
         >
-          <Icon className="size-6" aria-hidden />
+          <Icon className="size-6 shrink-0" aria-hidden />
           {label}
         </NavLink>
       ))}

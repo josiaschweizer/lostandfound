@@ -62,7 +62,7 @@ export const Field = ({ label, required, hint, error, aiState, className, as = '
 }
 
 const control =
-  'block w-full rounded-xl border-0 bg-white px-3 py-2.5 text-base text-stone-900 ring-1 ring-inset ring-stone-300 placeholder:text-stone-500 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-invalid:ring-red-500 disabled:bg-stone-100'
+  'block w-full rounded-xl border-0 bg-white px-3 py-2.5 text-base text-stone-900 ring-1 ring-inset ring-stone-300 placeholder:text-stone-400 focus:ring-2 focus:ring-brand-600 focus:outline-none aria-invalid:ring-red-500 disabled:bg-stone-100'
 
 export const Input = ({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) => (
   <input className={cn(control, 'min-h-11', className)} {...props} />

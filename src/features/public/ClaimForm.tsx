@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 import { t } from '@/i18n/de-CH'
-import { saveLink } from '@/lib/savedLinks'
+import { readSavedContact, saveLink } from '@/lib/savedLinks'
 import { createClaim } from '@/services/public'
 import { toUserMessage } from '@/services/errors'
 import { Button } from '@/components/ui/Button'
@@ -15,44 +14,31 @@ import { claimSchema, type ClaimValues } from './claimSchema'
 
 type FormValues = ClaimValues
 
-/** «Das gehört mir» – Rückgabe-Anfrage ohne Konto. Fehler erst nach Absenden oder Verlassen des Felds. */
+/** E-Mail und Name aus der letzten Verlustmeldung in diesem Browser vorausfüllen (Befund Test C). */
+const contactDefaults = (): FormValues => {
+  const contact = readSavedContact()
+  return { recognitionText: '', email: contact?.email ?? '', name: contact?.name ?? '', phone: '', message: '', pickupByOther: false, pickupPersonName: '' }
+}
+
+/**
+ * «Das gehört mir» – Rückgabe-Anfrage ohne Konto. Fehler erst nach Absenden oder Verlassen des Felds.
+ * Nach dem Absenden direkt weiter auf «Deine Anfrage» (Befund Test C: Bestätigung fehlte).
+ */
 export const ClaimForm = ({ itemId, itemTitle }: { itemId: string; itemTitle: string }) => {
-  const [token, setToken] = useState<string | null>(null)
+  const navigate = useNavigate()
   const form = useForm<FormValues>({
     resolver: zodResolver(claimSchema),
     mode: 'onTouched',
-    defaultValues: { recognitionText: '', email: '', name: '', phone: '', message: '', pickupByOther: false, pickupPersonName: '' },
+    defaultValues: contactDefaults(),
   })
   const pickupByOther = useWatch({ control: form.control, name: 'pickupByOther' })
   const mutation = useMutation({
     mutationFn: (values: FormValues) => createClaim({ itemId, ...values }),
     onSuccess: (newToken) => {
       saveLink({ kind: 'claim', token: newToken, title: itemTitle, createdAt: new Date().toISOString() })
-      setToken(newToken)
+      navigate(`/anfrage/${newToken}?neu=1`)
     },
   })
-
-  if (token) {
-    return (
-      <div className="space-y-4" data-testid="claim-done">
-        <h3 className="text-lg font-semibold text-emerald-800">{t.claim.doneTitle}</h3>
-        <ol className="space-y-3">
-          {t.claim.steps.map((step, index) => (
-            <li key={step} className="flex gap-3">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-600 font-semibold text-white">{index + 1}</span>
-              <span className="pt-1">{step}</span>
-            </li>
-          ))}
-        </ol>
-        <p>
-          <Link to={`/anfrage/${token}`} className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline underline-offset-2">
-            {t.claim.doneLink}
-          </Link>
-          <span className="block text-sm text-stone-600">{t.claim.doneLinkHint}</span>
-        </p>
-      </div>
-    )
-  }
 
   const { errors } = form.formState
   return (
@@ -77,7 +63,7 @@ export const ClaimForm = ({ itemId, itemTitle }: { itemId: string; itemTitle: st
       </Field>
       <Checkbox label={t.claim.pickupByOther} {...form.register('pickupByOther')} />
       {pickupByOther && (
-        <Field label={t.claim.pickupPerson} required error={errors.pickupPersonName?.message}>
+        <Field label={t.claim.pickupPerson} required hint={t.claim.pickupPersonHint} error={errors.pickupPersonName?.message}>
           {(p) => <Input {...p} autoComplete="off" {...form.register('pickupPersonName')} />}
         </Field>
       )}

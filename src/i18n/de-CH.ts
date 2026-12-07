@@ -194,6 +194,8 @@ export const t = {
     aiSearching: 'Die KI sucht nach ähnlichen Begriffen …',
     nothing: 'Nichts gefunden.',
     nothingTips: 'Versuch es mit einem anderen Wort oder lockere die Filter.',
+    filtersHide: (n: number) => (n === 1 ? 'Ohne deine Filter gibt es 1 Treffer.' : `Ohne deine Filter gibt es ${n} Treffer.`),
+    removeFilters: 'Filter entfernen',
     reportCta: 'Verlust melden – wir benachrichtigen dich, sobald etwas Passendes abgegeben wird',
   },
 
@@ -219,6 +221,7 @@ export const t = {
     messageHint: 'z. B. wann und wo du ihn verloren hast',
     pickupByOther: 'Jemand anderes holt ab',
     pickupPerson: 'Name der Person, die abholt',
+    pickupPersonHint: 'Diese Person bringt ihren eigenen Ausweis und den Link zu deiner Anfrage mit.',
     submit: 'Anfrage senden',
     errors: {
       recognition: 'Bitte beschreibe genauer, woran du ihn erkennst (mind. 10 Zeichen).',
@@ -239,9 +242,11 @@ export const t = {
 
   myClaim: {
     title: 'Deine Anfrage',
+    sent: 'Deine Anfrage ist angekommen!',
+    sentText: 'Hier siehst du jederzeit, wie es weitergeht. Den Link zu dieser Seite schicken wir dir auch per E-Mail, ausserdem findest du sie unter «Meine Meldungen».',
     notFound: 'Anfrage nicht gefunden. Bitte prüfe den Link aus deiner E-Mail.',
     status: {
-      open: 'Die Fundstelle prüft deine Angaben.',
+      open: 'In Prüfung: Die Fundstelle prüft deine Anfrage. Sobald sie entschieden hat, bekommst du eine E-Mail.',
       confirmed: 'Bestätigt – du kannst den Gegenstand abholen.',
       rejected: 'Leider passt der Gegenstand nicht zu deiner Beschreibung.',
       completed: 'Übergeben. Schön, dass du ihn wieder hast!',
@@ -302,6 +307,7 @@ export const t = {
     title: 'Deine Verlustmeldung',
     thanks: 'Danke für deine Meldung!',
     thanksText: 'Wir melden uns per E-Mail, sobald etwas Passendes abgegeben wird.',
+    thanksTextMatches: 'Unten siehst du schon mögliche Treffer. Kommt später etwas Passendes dazu, melden wir uns per E-Mail.',
     notFound: 'Meldung nicht gefunden. Bitte prüfe den Link aus deiner E-Mail.',
     matchesTitle: 'Könnte das deiner sein?',
     matchesHint: 'Das sind Vorschläge. Prüfe die Angaben selbst.',
@@ -315,6 +321,8 @@ export const t = {
     office: 'Gemeldet bei',
     allOffices: 'Allen Fundstellen («Weiss nicht»)',
     close: 'Meldung schliessen – ich habe meinen Gegenstand wieder',
+    closeConfirm: 'Meldung wirklich schliessen? Du bekommst danach keine Treffer mehr.',
+    closeYes: 'Ja, schliessen',
     closed: 'Diese Meldung ist erledigt.',
     emails: 'Nachrichten an dich',
   },

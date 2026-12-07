@@ -50,7 +50,7 @@ export const FoundPage = () => {
       <div aria-live="polite">
         {office && (
           <Card className="p-4 sm:p-6" data-testid="drop-off-info">
-            <OfficeInfo office={office} />
+            <OfficeInfo office={office} showRules={false} />
           </Card>
         )}
         {selected === ELSEWHERE && (

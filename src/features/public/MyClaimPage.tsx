@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { t } from '@/i18n/de-CH'
 import { formatDateTime } from '@/domain/dates'
 import { ItemImage } from '@/components/items/ItemImage'
@@ -16,6 +16,7 @@ const TONES = { open: 'info', confirmed: 'success', rejected: 'warning', complet
 /** «Meine Anfrage» über den persönlichen Link. Abholort und Zeiten erst nach der Bestätigung. */
 export const MyClaimPage = () => {
   const { token = '' } = useParams()
+  const [params] = useSearchParams()
   const claim = useMyClaim(token)
 
   if (claim.isPending) return <Spinner />
@@ -27,6 +28,11 @@ export const MyClaimPage = () => {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      {params.get('neu') && (
+        <Alert tone="success" title={t.myClaim.sent}>
+          {t.myClaim.sentText}
+        </Alert>
+      )}
       <PageHeader eyebrow={t.myClaim.title} title={c.item.title} actions={<ClaimStatusBadge status={c.status} />} />
       <Alert tone={TONES[c.status]} title={t.myClaim.status[c.status]}>
         {c.decisionNote && (

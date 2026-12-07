@@ -7,7 +7,7 @@ import { t } from '@/i18n/de-CH'
 import { addDays, formatShortDate, startOfWeek, todayIso } from '@/domain/dates'
 import { CATEGORIES, isCategory, isColor, type ItemColor } from '@/domain/types'
 import { queryKeys } from '@/lib/queryKeys'
-import { saveLink } from '@/lib/savedLinks'
+import { saveContact, saveLink } from '@/lib/savedLinks'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import type { ExtractedFields } from '@/services/ai'
 import { toUserMessage } from '@/services/errors'
@@ -60,12 +60,16 @@ export const LossReportPage = () => {
   const [params] = useSearchParams()
   const offices = useOffices()
   const [step, setStep] = useState(0)
+  // «Weiter» mit Fehlern: Fehlerliste zeigen (sonst erst beim Absenden im letzten Schritt)
+  const [attempted, setAttempted] = useState(false)
   const [aiFilled, setAiFilled] = useState<{ filled: Set<FieldName>; uncertain: Set<FieldName> }>({ filled: new Set(), uncertain: new Set() })
 
   const presetCategory = params.get('kat')
   const form = useForm<FormValues>({
     resolver: zodResolver(lossReportSchema),
     mode: 'onTouched',
+    // Fokus setzt focusFirstError (auch für das Datum, das kein eigenes Eingabefeld registriert)
+    shouldFocusError: false,
     defaultValues: {
       title: params.get('titel')?.slice(0, 120) ?? '',
       category: (isCategory(presetCategory) ? presetCategory : '') as FormValues['category'],
@@ -103,6 +107,7 @@ export const LossReportPage = () => {
       }),
     onSuccess: (token, v) => {
       saveLink({ kind: 'loss', token, title: v.title, createdAt: new Date().toISOString() })
+      saveContact({ email: v.email, name: v.name })
       navigate(`/verlust/${token}?neu=1`)
     },
   })
@@ -156,16 +161,42 @@ export const LossReportPage = () => {
 
   const goTo = (next: number) => {
     setStep(next)
+    setAttempted(false)
     window.scrollTo({ top: 0 })
+  }
+  /** Befund Test C: Fehler wurden übersehen. Deshalb zum ersten fehlerhaften Feld scrollen und es fokussieren. */
+  const focusFirstError = (fields: FieldName[]) => {
+    const first = fields.find((field) => form.getFieldState(field).invalid)
+    if (!first) return
+    requestAnimationFrame(() => {
+      const element = document.querySelector<HTMLElement>(
+        [`input`, `select`, `textarea`, `button`].map((tag) => `[data-field="${first}"] ${tag}`).join(', '),
+      )
+      if (element) {
+        element.focus({ preventScroll: true })
+        element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      } else {
+        form.setFocus(first)
+      }
+    })
   }
   const onNext = async () => {
     if (await form.trigger(STEPS[step])) goTo(step + 1)
+    else {
+      setAttempted(true)
+      focusFirstError(STEPS[step]!)
+    }
   }
   const onSubmit = form.handleSubmit(
     (v) => mutation.mutate(v),
     (fieldErrors) => {
       const firstStep = STEPS.findIndex((fields) => fields.some((field) => field in fieldErrors))
-      if (firstStep >= 0 && firstStep !== step) goTo(firstStep)
+      if (firstStep >= 0 && firstStep !== step) {
+        setStep(firstStep)
+        window.scrollTo({ top: 0 })
+      }
+      setAttempted(true)
+      if (firstStep >= 0) focusFirstError(STEPS[firstStep]!)
     },
   )
 
@@ -199,7 +230,7 @@ export const LossReportPage = () => {
           else void onNext()
         }}
       >
-        {submitCount > 0 && <ErrorSummary errors={stepErrors} />}
+        {(attempted || submitCount > 0) && <ErrorSummary errors={stepErrors} />}
 
         {step === 0 && (
           <>

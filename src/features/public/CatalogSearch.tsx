@@ -12,7 +12,7 @@ import { useAiFeature } from '@/features/ai/useAiStatus'
 import { CATEGORIES } from '@/domain/types'
 import { Swatch } from '@/components/items/ColorDot'
 import { ITEM_GRID, ItemCard, ItemCardSkeleton } from '@/components/items/ItemCard'
-import { ButtonLink } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { EmptyState, ErrorState } from '@/components/ui/Feedback'
 import { Input, Select } from '@/components/ui/Form'
@@ -179,6 +179,16 @@ export const CatalogSearch = ({ officeId, officeSlug }: { officeId?: string; off
     [aiTerms, base, catalog.data, filters, nameOf, synonyms.data],
   )
   const aiSearching = needsAi && expansion.isFetching
+
+  // Befund Test C: ein alter Farbfilter blieb aktiv und lieferte 0 Treffer. Zeigen, was ohne Filter da wäre.
+  const hasFilters = Boolean(filters.category || filters.colors.length > 0 || filters.from || filters.to || (!officeId && filters.officeId))
+  const withoutFilters = useMemo(() => {
+    if (!hasFilters || results.length > 0 || similar.length > 0) return 0
+    const loose = { ...filters, category: '' as const, colors: [], from: '', to: '', officeId: officeId ?? '' }
+    const found = searchCatalog(catalog.data ?? [], loose, nameOf, synonyms.data ?? [], aiTerms)
+    return found.results.length + found.similar.length
+  }, [hasFilters, results.length, similar.length, filters, officeId, catalog.data, nameOf, synonyms.data, aiTerms])
+  const removeFilters = () => update({ category: '', colors: [], from: '', to: '', ...(officeId ? {} : { officeId: '' }) })
 
   const period = periodOf(filters)
   const activeFilterCount = Number(Boolean(filters.category)) + filters.colors.length + Number(Boolean(filters.from || filters.to)) + Number(Boolean(!officeId && filters.officeId))
@@ -347,12 +357,19 @@ export const CatalogSearch = ({ officeId, officeSlug }: { officeId?: string; off
               icon={<SearchX className="size-6" />}
               title={t.search.nothing}
               action={
-                <ButtonLink to={lossReportUrl(filters, officeSlug)} className="max-w-full whitespace-normal">
-                  {t.search.reportCta}
-                </ButtonLink>
+                <div className="flex flex-col items-center gap-2">
+                  {hasFilters && (
+                    <Button variant="secondary" icon={<X className="size-5" aria-hidden />} onClick={removeFilters}>
+                      {t.search.removeFilters}
+                    </Button>
+                  )}
+                  <ButtonLink to={lossReportUrl(filters, officeSlug)} className="max-w-full whitespace-normal">
+                    {t.search.reportCta}
+                  </ButtonLink>
+                </div>
               }
             >
-              {t.search.nothingTips}
+              {withoutFilters > 0 ? t.search.filtersHide(withoutFilters) : t.search.nothingTips}
             </EmptyState>
           )}
         </>
