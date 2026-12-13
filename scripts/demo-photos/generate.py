@@ -462,19 +462,56 @@ def stick_umbrella(c: str) -> str:
 
 
 def folding_umbrella(c: str) -> str:
-    defs = hgrad("fu", c, 0.28, 0.15) + hgrad("fs", dark(c, 0.06), 0.3, 0.12)
+    """Aufgespannter Taschenschirm (kurzer Teleskopstock, gerader Griff mit Schlaufe), daneben die leere Hülle."""
+    defs = (rgrad("fu", c, 0.42, 0.25)
+            + '<clipPath id="fc"><path d="M330,500 C340,330 470,270 600,270 C730,270 860,330 870,500 Q830,495 780,530 '
+              'Q725,518 660,545 Q600,528 540,545 Q475,518 420,530 Q370,495 330,500 Z"/></clipPath>'
+            + vgrad("fh", dark(c, 0.05), 0.15, 0.25))
+    apex = (600, 270)
+    ends = [(330, 500), (420, 530), (540, 545), (660, 545), (780, 530), (870, 500)]
+
+    def rib(e: tuple[int, int]) -> str:
+        return f"Q{600 + (e[0] - 600) * 0.55:.0f},300 {e[0]},{e[1]}"
+
+    def back(e: tuple[int, int]) -> str:
+        return f"Q{600 + (e[0] - 600) * 0.55:.0f},300 {apex[0]},{apex[1]}"
+
+    shade = "".join(
+        f'<path d="M{apex[0]},{apex[1]} {rib(a)} L{a[0]},{a[1] + 80} L{b[0]},{b[1] + 80} L{b[0]},{b[1]} {back(b)} Z" '
+        f'fill="{dark(c, 0.22)}" opacity="0.55"/>'
+        for a, b in ((ends[0], ends[1]), (ends[2], ends[3]), (ends[4], ends[5]))
+    )
+    ribs = "".join(f'<path d="M{apex[0]},{apex[1]} {rib(e)}" stroke="{dark(c, 0.4)}" stroke-width="2.5" fill="none" opacity="0.7"/>'
+                   for e in ends[1:-1])
+    tips = "".join(f'<circle cx="{e[0]}" cy="{e[1]}" r="5" fill="#26282c"/>' for e in ends)
     p = [
-        '<g transform="rotate(-62 600 480)">',
-        '<rect x="560" y="380" width="80" height="250" rx="34" fill="url(#fs)"/>',
-        f'<path d="M560,420 L640,420 M560,590 L640,590" stroke="{dark(c, 0.3)}" stroke-width="4" opacity="0.6"/>',
-        '<path d="M572,380 Q600,330 628,380 Z" fill="url(#fu)"/>',
-        '<rect x="568" y="630" width="64" height="110" rx="20" fill="#26282c"/>',
-        '<rect x="578" y="642" width="10" height="86" rx="5" fill="#fff" opacity="0.15"/>',
-        '<path d="M600,740 C600,780 640,790 650,770" fill="none" stroke="#26282c" stroke-width="6"/>',
-        '<rect x="572" y="400" width="12" height="210" rx="6" fill="#fff" opacity="0.2"/>',
+        '<g transform="rotate(-12 600 520)">',
+        # Teleskopstock mit zwei Auszugsstellen
+        '<path d="M600,520 L600,700" stroke="#9aa1a8" stroke-width="8"/>',
+        '<rect x="594" y="590" width="12" height="10" rx="3" fill="#6f767e"/>',
+        '<rect x="593" y="650" width="14" height="10" rx="3" fill="#6f767e"/>',
+        # Schirmdach
+        '<path d="M330,500 C340,330 470,270 600,270 C730,270 860,330 870,500 Q830,495 780,530 Q725,518 660,545 '
+        'Q600,528 540,545 Q475,518 420,530 Q370,495 330,500 Z" fill="url(#fu)"/>',
+        f'<g clip-path="url(#fc)">{shade}</g>',
+        ribs,
+        tips,
+        '<path d="M420,380 Q470,315 545,292" stroke="#fff" stroke-width="9" fill="none" opacity="0.35" stroke-linecap="round"/>',
+        '<path d="M600,238 L600,272" stroke="#26282c" stroke-width="9" stroke-linecap="round"/>',
+        # gerader Griff mit Handschlaufe
+        '<rect x="584" y="696" width="32" height="96" rx="14" fill="#26282c"/>',
+        '<rect x="591" y="706" width="7" height="74" rx="3.5" fill="#fff" opacity="0.15"/>',
+        '<path d="M600,790 C592,845 648,852 640,806" fill="none" stroke="#26282c" stroke-width="5" stroke-linecap="round"/>',
+        '</g>',
+        # leere, flach liegende Hülle mit Klettlasche
+        '<g transform="rotate(-6 790 790)">',
+        '<path d="M700,772 Q745,762 800,768 Q850,764 880,774 L884,806 Q840,814 795,808 Q745,816 704,806 Z" fill="url(#fh)"/>',
+        f'<path d="M712,790 Q790,782 872,790" stroke="{dark(c, 0.3)}" stroke-width="3" fill="none" opacity="0.5"/>',
+        f'<ellipse cx="702" cy="789" rx="7" ry="17" fill="{dark(c, 0.45)}"/>',
+        '<rect x="728" y="764" width="30" height="16" rx="4" fill="#26282c"/>',
         '</g>',
     ]
-    return scene(defs, "".join(p), (600, 680, 300))
+    return scene(defs, "".join(p), (640, 815, 320))
 
 
 def clear_umbrella() -> str:
@@ -533,7 +570,7 @@ IMAGES = {
 
 # Vergrösserung pro Bild, damit der Gegenstand auch in kleinen Vorschaubildern gut erkennbar ist.
 ZOOM = {
-    "bzs-schluesselbund": 1.55, "fbl-ring-gold": 1.45, "rvs-ohrhoerer-weiss": 1.3, "rvs-taschenschirm-rot": 1.35,
+    "bzs-schluesselbund": 1.55, "fbl-ring-gold": 1.45, "rvs-ohrhoerer-weiss": 1.3, "rvs-taschenschirm-rot": 1.0,
     "fbl-portemonnaie-schwarz": 1.3, "nwl-sonnenbrille-schwarz": 1.15, "fbl-armbanduhr-silber": 1.05,
     "nwl-regenschirm-transparent": 1.05, "bzs-stockschirm-schwarz": 1.1, "fbl-kinderjacke-blau": 1.2,
     "nwl-ladegeraet-weiss": 1.3, "rvs-muetze-gruen": 1.3, "nwl-wollschal-braun": 1.2, "fbl-smartphone-gruen": 1.1,
