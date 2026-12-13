@@ -115,7 +115,7 @@ begin
     (9,  o_school, 'Laptop-Ladegerät', 'electronics', '{white}', 'Lenovo', 4, 'Informatikzimmer B12',
          'USB-C-Netzteil mit fest angebrachtem Kabel.', 'available', true, 'Inventarnummer BS-IT-0815', '', 'Sekretariat, Schublade 1'),
     (10, o_school, 'Turnbeutel', 'bags', '{blue}', 'Nike', 5, 'Turnhalle, Garderobe Süd',
-         'Blauer Sportbeutel mit schwarzen Kordeln.', 'available', true, 'Hallenschuhe Grösse 38 mit Kürzel «L. B.»', '', 'Regal Turnhalle'),
+         'Hellblauer Stoffbeutel mit hellen Kordeln.', 'available', true, 'Hallenschuhe Grösse 38 mit Kürzel «L. B.»', '', 'Regal Turnhalle'),
     (11, o_school, 'Brotdose', 'other', '{blue}', null, 40, 'Mensa',
          'Blaue Brotdose aus Kunststoff.', 'disposed', true, '', 'Nach Ablauf der Frist entsorgt.', 'Entsorgt'),
     -- Tierpark Sonnenberg (TPS)
@@ -160,9 +160,9 @@ begin
          'Taschenbuch, Kriminalroman.', 'available', true, 'Lesezeichen auf Seite 112', '', 'Rezeption, Regal'),
     -- Kulturhaus am Platz (KAP)
     (31, o_culture, 'Winterjacke', 'clothing', '{blue}', 'Mammut', 4, 'Garderobe Saal',
-         'Dunkelblaue Daunenjacke mit Kapuze, Grösse M.', 'available', true, 'Theaterbillett in der Innentasche', '', 'Garderobe, Haken 12'),
+         'Petrolblaue Daunenjacke, Grösse M.', 'available', true, 'Theaterbillett in der Innentasche', '', 'Garderobe, Haken 12'),
     (32, o_culture, 'Taschenschirm', 'other', '{red}', 'Knirps', 3, 'Foyer',
-         'Roter, zusammenklappbarer Regenschirm in Hülle.', 'available', true, 'Innen auf der Hülle ein «M» mit Filzstift', '', 'Garderobe, Fach 2'),
+         'Roter, zusammenklappbarer Regenschirm.', 'available', true, 'Am Griff ein «M» mit Filzstift', '', 'Garderobe, Fach 2'),
     (33, o_culture, 'Wollschal', 'clothing', '{beige}', null, 7, 'Saal, Reihe 8',
          'Langer beiger Wollschal mit Fransen.', 'available', true, 'Kleines Loch an einem Ende', '', 'Garderobe, Fach 3'),
     (34, o_culture, 'Handschuhe', 'clothing', '{black}', null, 10, 'Bar im Foyer',
